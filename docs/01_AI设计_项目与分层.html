@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>AI 生成的需求与分层设计 1</title>
+    <link rel="stylesheet" href="submission-pages.css">
+</head>
+<body>
+<main class="page">
+    <p class="eyebrow">实验 1 · 课前任务</p>
+    <h1>AI 生成的需求与分层设计（1/2）</h1>
+    <p class="subtitle">YuLearn 任务簿：面向高校学生的移动端学习任务管理原型</p>
+    <div class="rule"></div>
+
+    <section class="section">
+        <h2 class="section-title">APP 开发目标</h2>
+        <div class="grid-2">
+            <article class="card accent-blue">
+                <h3>项目目标</h3>
+                <p>把较大的课程学习目标拆成可执行的小任务，让学生能够在移动端完成查看、创建、编辑和安排学习任务的完整流程。</p>
+            </article>
+            <article class="card accent-green">
+                <h3>目标用户</h3>
+                <p>主要面向使用手机安排课程复习、作业和课前准备的高校学生，尤其是需要分步骤管理学习计划的学习者。</p>
+            </article>
+        </div>
+        <article class="card accent-gold" style="margin-top:20px;">
+            <h3>核心价值</h3>
+            <p>通过任务标题、描述、优先级和计划完成时间，帮助学生快速判断下一步要做什么；通过详情编辑和默认优先级设置，减少重复录入，让学习计划更容易持续维护。</p>
+        </article>
+    </section>
+
+    <section class="section">
+        <h2 class="section-title">功能分层结构</h2>
+        <div class="grid-4">
+            <article class="card accent-blue layer-card">
+                <span class="layer-number">1</span>
+                <h3>UI 层</h3>
+                <p>四个 Activity、XML 布局和 RecyclerView Adapter，负责页面展示与用户事件。</p>
+            </article>
+            <article class="card accent-green layer-card">
+                <span class="layer-number" style="background:#00a896;">2</span>
+                <h3>业务层</h3>
+                <p>输入校验、任务新增与更新、优先级转换、时间处理和页面跳转。</p>
+            </article>
+            <article class="card accent-gold layer-card">
+                <span class="layer-number" style="background:#d9900c;">3</span>
+                <h3>服务层</h3>
+                <p>规划通过 WorkManager 执行学习提醒与后台任务，本实验先完成依赖配置。</p>
+            </article>
+            <article class="card accent-purple layer-card">
+                <span class="layer-number" style="background:#7654c8;">4</span>
+                <h3>数据层</h3>
+                <p>TaskRepository 管理演示任务，SettingsRepository 使用 SharedPreferences 保存设置。</p>
+            </article>
+        </div>
+    </section>
+
+    <div class="note">分层原则：表现层只处理显示和用户事件，业务层判断任务如何创建与更新，数据层负责本地数据和设置，服务层为后续提醒能力预留。</div>
+
+    <footer class="page-footer">
+        <span>YuLearn 任务簿 · 实验 1</span>
+        <span>1 / 7</span>
+    </footer>
+</main>
+</body>
+</html>

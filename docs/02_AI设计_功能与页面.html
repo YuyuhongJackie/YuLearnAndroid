@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>AI 生成的需求与分层设计 2</title>
+    <link rel="stylesheet" href="submission-pages.css">
+</head>
+<body>
+<main class="page tall-1500 compact">
+    <p class="eyebrow">实验 1 · 课前任务</p>
+    <h1>AI 生成的需求与分层设计（2/2）</h1>
+    <p class="subtitle">功能范围、页面划分以及四个 Activity 之间的跳转关系</p>
+    <div class="rule"></div>
+
+    <section class="section">
+        <h2 class="section-title">功能清单</h2>
+        <div class="grid-2">
+            <article class="card accent-blue">
+                <h3>必做功能</h3>
+                <ul class="clean-list">
+                    <li>RecyclerView 任务列表</li>
+                    <li>新增任务与标题校验</li>
+                    <li>任务详情、编辑与删除</li>
+                    <li>高、中、低优先级单选</li>
+                    <li>日期与时间选择</li>
+                    <li>显式 Intent 跳转与参数传递</li>
+                    <li>设置保存和 Toast 反馈</li>
+                </ul>
+            </article>
+            <article class="card accent-gold">
+                <h3>拓展选做功能</h3>
+                <ul class="clean-list optional-list">
+                    <li>SQLite 任务持久化</li>
+                    <li>任务完成状态与筛选</li>
+                    <li>按优先级或时间排序</li>
+                    <li>WorkManager 学习提醒</li>
+                    <li>深色主题切换</li>
+                    <li>任务搜索</li>
+                </ul>
+            </article>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2 class="section-title">页面清单</h2>
+        <div class="grid-2">
+            <div class="page-item">
+                <strong>MainActivity · 任务首页</strong>
+                <span>任务数量、RecyclerView 列表、新增入口、设置入口</span>
+            </div>
+            <div class="page-item">
+                <strong>AddTaskActivity · 新增任务</strong>
+                <span>标题、描述、优先级、日期时间、取消和保存</span>
+            </div>
+            <div class="page-item">
+                <strong>TaskDetailActivity · 详情编辑</strong>
+                <span>接收 Intent 参数，展示、修改、保存或删除任务</span>
+            </div>
+            <div class="page-item">
+                <strong>SettingActivity · 配置页面</strong>
+                <span>提醒开关、提醒时间和新增任务默认优先级</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2 class="section-title">页面跳转关系</h2>
+        <div class="flow-box">
+            <b>MainActivity</b> → AddTaskActivity　｜　<b>MainActivity</b> → TaskDetailActivity　｜　<b>MainActivity</b> → SettingActivity<br>
+            新增、编辑、删除或保存设置后返回 <b>MainActivity</b>，首页在 onResume 中刷新 RecyclerView。
+        </div>
+        <div class="note">详情页通过 Intent.putExtra 接收任务 ID、标题、描述、优先级和计划时间；四个 Activity 均在 AndroidManifest.xml 中注册。</div>
+    </section>
+
+    <footer class="page-footer">
+        <span>YuLearn 任务簿 · 实验 1</span>
+        <span>2 / 7</span>
+    </footer>
+</main>
+</body>
+</html>

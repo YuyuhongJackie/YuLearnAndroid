@@ -1,0 +1,286 @@
+# YuLearn 任务簿开发日志
+
+## 项目概览
+
+- 项目名称：YuLearn 任务簿
+- 包名：`com.yulearn.taskapp`
+- 定位：面向高校学生的移动端学习任务管理原型
+- 当前阶段：实验 1 已完成；实验 2 数据库层待开发
+- 最低系统：Android 7.0（API 24）
+- 编译目标：compileSdk 35，targetSdk 34
+
+原始 YuLearn 立项方案覆盖课程视频、字幕、课件、笔记和证据型 AI。当前课程实验要求四个任务管理页面，因此工程先实现了 YuLearn 学习场景下的任务管理子集。
+
+## 技术栈
+
+- Java 17
+- Android XML 布局
+- AndroidX AppCompat
+- Material Components
+- ConstraintLayout
+- RecyclerView、ViewHolder、ListAdapter、DiffUtil
+- Activity、显式 Intent、`putExtra`
+- SharedPreferences
+- WorkManager 依赖
+- SQLiteOpenHelper（实验 2 待接入）
+
+## 项目搭建过程
+
+### 1. 需求拆分
+
+根据实验 1 截图，将项目确定为四个 Activity：
+
+```text
+MainActivity
+├── AddTaskActivity
+├── TaskDetailActivity
+└── SettingActivity
+```
+
+资料来源于：
+
+- `docs/01_需求分析与分层设计.md`
+- `docs/02_实验报告提交稿.md`
+- `docs/04_提交内容_直接复制.md`
+
+### 2. Android 工程初始化
+
+创建标准单模块 Android 工程：
+
+```text
+YuLearnTaskApp/
+├── app/
+│   ├── src/main/java/
+│   ├── src/main/res/layout/
+│   ├── src/main/res/values/
+│   └── build.gradle
+├── gradle/wrapper/
+├── build.gradle
+├── settings.gradle
+├── gradlew
+└── gradlew.bat
+```
+
+Android Gradle Plugin 使用 `8.7.3`，Gradle 使用 `8.9`，Build-Tools 固定为 `35.0.0`。
+
+### 3. UI 页面实现
+
+#### MainActivity
+
+- 顶部显示应用名称、目标和任务数量。
+- RecyclerView 展示任务卡片。
+- 点击任务卡片通过显式 Intent 打开详情页。
+- 右下角按钮进入新增页。
+- 右上角按钮进入设置页。
+- `onResume()` 重新读取任务并刷新列表。
+
+#### AddTaskActivity
+
+- 使用 TextInputLayout 和 TextInputEditText 输入标题、描述。
+- 使用 RadioGroup 选择高、中、低优先级。
+- 使用 DatePickerDialog 和 TimePickerDialog 选择计划完成时间。
+- 保存前校验标题不能为空。
+- 保存成功显示 Toast 并返回首页。
+
+#### TaskDetailActivity
+
+- 接收首页传入的任务字段。
+- 展示并允许编辑标题、描述、优先级和时间。
+- 支持保存修改。
+- 支持 MaterialAlertDialog 二次确认后删除任务。
+
+#### SettingActivity
+
+- SwitchCompat 控制学习提醒开关。
+- TimePickerDialog 设置默认提醒时间。
+- RadioGroup 设置新任务默认优先级。
+- 设置写入 SharedPreferences。
+
+### 4. RecyclerView 列表
+
+- `TaskAdapter` 继承 `ListAdapter`。
+- 使用 `DiffUtil.ItemCallback` 判断任务 ID 和内容变化。
+- `item_task.xml` 展示标题、描述、时间、优先级及查看入口。
+- 点击卡片时通过回调把任务交给 MainActivity，避免 Adapter 直接操作 Activity。
+
+### 5. Intent 与数据传递
+
+实验 1 暂时逐个传递任务字段：
+
+```text
+task_id
+task_title
+task_description
+task_priority
+task_due_at
+```
+
+实验 2 将改为 `Task implements Parcelable`，通过 Intent 传递完整实体。
+
+### 6. 当前数据层
+
+`TaskRepository` 当前使用内存 `ArrayList`，内置三条示例任务。
+
+`SettingsRepository` 使用 SharedPreferences 保存：
+
+- 提醒开关
+- 默认提醒时间
+- 新任务默认优先级
+
+当前行为边界：
+
+- APP 进程存活期间，新增、编辑和删除有效。
+- 设置关闭 APP 后仍会保留。
+- 任务数据在进程被回收后会恢复为三条示例任务。
+- SQLite 数据库尚未创建。
+
+## 构建环境
+
+本机工具保存在 `C:\depends\Android`：
+
+- JDK 17.0.21.1
+- Gradle 8.9
+- Android SDK 35
+- Build-Tools 35.0.0
+- Platform-Tools / ADB
+- Android Emulator 37.4.2
+- API 35 默认 x86_64 系统镜像
+- AVD：`YuLearn_API_35`（Pixel 6）
+
+Gradle 配置使用国内镜像：
+
+- 华为云 Maven
+- 阿里云 Maven
+- 腾讯云 Gradle 分发包
+
+Windows Hypervisor Platform 已启用，模拟器加速检测结果为：
+
+```text
+accel: 0
+WHPX(10.0.22621) is installed and usable.
+```
+
+## 构建与验证
+
+执行命令：
+
+```text
+gradlew.bat clean assembleDebug lintDebug
+```
+
+结果：
+
+- 构建成功
+- Lint：0 errors，1 warning
+- Warning 为 `targetSdk 34` 非最新目标版本的提示
+- APK 通过 APK Signature Scheme v2 签名验证
+- APK 通过 `zipalign -c -v 4` 校验
+
+主要产物：
+
+```text
+dist/YuLearnTaskApp-实验1.apk
+app/build/outputs/apk/debug/app-debug.apk
+```
+
+## 开发中修复的问题
+
+1. Android Gradle Plugin 默认寻找 Build-Tools 34.0.0。
+   - 修复：在 `app/build.gradle` 中显式指定 Build-Tools 35.0.0。
+
+2. TextInputLayout 和 TextInputEditText 同时设置 hint，导致占位文字重叠。
+   - 修复：TextInputLayout 使用字段 hint，`app:placeholderText` 显示输入示例。
+
+3. 模拟器最初无法启动。
+   - 原因：Windows Hypervisor Platform 未启用。
+   - 修复：启用后确认 WHPX 可用。
+
+4. 页面流程图部分说明文字和线条接近。
+   - 修复：调整返回虚线说明、设置跳转说明和 Refresh 卡片宽度，逐张放大检查。
+
+## 实验 1 交付文件
+
+- APK：`dist/YuLearnTaskApp-实验1.apk`
+- 源码：`dist/YuLearnTaskApp-实验1-源码.zip`
+- 提交图片：`dist/提交图片/`
+- 图片压缩包：`dist/实验1提交图片.zip`
+- 完整长图：`dist/长图/实验1_完整提交长图.png`
+- 白底黑字长图：`dist/长图/实验1_提交内容_白底黑字长图.png`
+- 长图压缩包：`dist/实验1长图.zip`
+- 录屏口播稿：`docs/07_录屏口播稿.md`
+
+## 实验 2 计划
+
+### Task 实体
+
+计划字段：
+
+```text
+id
+title
+content
+deadline
+priority
+completed
+reminderEnabled
+createdAt
+updatedAt
+```
+
+### SQLite 数据层
+
+计划新增：
+
+- `TaskDbHelper extends SQLiteOpenHelper`
+- `TaskDao`
+- 数据库文件 `yulearn_tasks.db`
+- 表 `task`
+- `onCreate()` 建表和示例数据
+- `onUpgrade()` 版本升级
+
+### CRUD
+
+- 新增任务：`insert`
+- 查询列表：`getAll`
+- 按 ID 查询：`findById`
+- 编辑任务：`update`
+- 删除任务：`delete`
+- 完成状态：更新 `completed`
+
+### UI 接入
+
+- MainActivity 从 SQLite 获取列表。
+- AddTaskActivity 保存到 SQLite。
+- TaskDetailActivity 接收 Parcelable Task 并更新或删除。
+- TaskAdapter 显示完成状态和提醒状态。
+- SettingActivity 增加默认排序持久化。
+
+### 验收
+
+1. 新增任务。
+2. 强制停止 APP。
+3. 重新打开，任务仍然存在。
+4. 编辑任务并重启，修改仍然存在。
+5. 标记完成后重启，状态仍然存在。
+6. 删除任务并重启，任务仍然不存在。
+7. 修改设置并重启，设置仍然保留。
+
+## 环境复现
+
+运行当前实验 1 APP：
+
+```text
+run-demo.bat
+```
+
+安装到真实手机：
+
+```text
+install-on-phone.bat
+```
+
+重新构建：
+
+```text
+gradlew.bat clean assembleDebug lintDebug
+```

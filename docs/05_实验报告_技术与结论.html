@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>实验报告 3</title>
+    <link rel="stylesheet" href="submission-pages.css">
+</head>
+<body>
+<main class="page">
+    <p class="eyebrow">实验 1 · 实验报告</p>
+    <h1>技术点说明与实验结论（3/3）</h1>
+    <p class="subtitle">四个 Activity 围绕同一条学习任务流程协同工作</p>
+    <div class="rule"></div>
+
+    <section class="section">
+        <h2 class="section-title">技术点说明</h2>
+        <div class="grid-2">
+            <article class="card accent-blue">
+                <h3>Activity 与 Intent</h3>
+                <p>四个页面均已在 Manifest 注册；使用显式 Intent 完成跳转，并通过 putExtra 传递任务字段。</p>
+            </article>
+            <article class="card accent-green">
+                <h3>布局与控件</h3>
+                <p>使用 ConstraintLayout、LinearLayout、RecyclerView、输入框、按钮、单选按钮、提醒开关和日期时间选择器。</p>
+            </article>
+            <article class="card accent-gold">
+                <h3>事件处理</h3>
+                <p>任务卡片、按钮、保存、删除、取消和返回操作均绑定监听器，并使用 Toast 或对话框提示结果。</p>
+            </article>
+            <article class="card accent-purple">
+                <h3>本地数据</h3>
+                <p>TaskRepository 管理演示任务，SharedPreferences 保存用户设置；WorkManager 为后台提醒能力预留。</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2 class="section-title">实验结论</h2>
+        <p class="lead">实验完成了四个页面布局和页面跳转逻辑，实现了任务新增、查看、编辑和删除，以及提醒设置和默认优先级生效。工程覆盖 Android 项目结构、布局、控件、Intent 和 Activity 基础知识点，并为后续接入 SQLite、Service、广播和 WorkManager 后台任务保留了清晰的分层基础。</p>
+    </section>
+
+    <div class="note">最终工程已通过 Gradle clean、assembleDebug、Lint、APK 签名验证和 zipalign 检查。</div>
+
+    <footer class="page-footer">
+        <span>YuLearn 任务簿 · 实验 1</span>
+        <span>5 / 7</span>
+    </footer>
+</main>
+</body>
+</html>

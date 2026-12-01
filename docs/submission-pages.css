@@ -1,0 +1,266 @@
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background: #f5f7fc;
+    color: #17213a;
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+
+.page {
+    position: relative;
+    width: 1600px;
+    min-height: 1400px;
+    padding: 72px 84px 76px;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 92% 4%, rgba(83, 109, 254, 0.14), transparent 24%),
+        linear-gradient(180deg, #f9faff 0%, #f3f6fc 100%);
+}
+
+.page::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 18px;
+    background: linear-gradient(180deg, #315cff, #7c8fff);
+}
+
+.eyebrow {
+    margin: 0 0 16px;
+    color: #315cff;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+h1 {
+    margin: 0;
+    color: #17213a;
+    font-size: 54px;
+    line-height: 1.25;
+}
+
+.subtitle {
+    margin: 14px 0 0;
+    color: #64708a;
+    font-size: 24px;
+    line-height: 1.55;
+}
+
+.rule {
+    width: 100%;
+    height: 2px;
+    margin: 36px 0;
+    background: linear-gradient(90deg, #315cff, rgba(49, 92, 255, 0));
+}
+
+.section {
+    margin-top: 34px;
+}
+
+.section:first-of-type {
+    margin-top: 4px;
+}
+
+.section-title {
+    margin: 0 0 20px;
+    color: #17213a;
+    font-size: 34px;
+    line-height: 1.35;
+}
+
+.section-title::before {
+    content: "";
+    display: inline-block;
+    width: 12px;
+    height: 34px;
+    margin-right: 14px;
+    border-radius: 8px;
+    vertical-align: -6px;
+    background: #315cff;
+}
+
+.lead {
+    margin: 0;
+    color: #34405a;
+    font-size: 28px;
+    line-height: 1.75;
+}
+
+.grid-2,
+.grid-4 {
+    display: grid;
+    gap: 20px;
+}
+
+.grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.card {
+    padding: 26px 28px;
+    border: 2px solid #dce3f2;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 12px 32px rgba(28, 43, 74, 0.07);
+}
+
+.card.accent-blue {
+    border-color: #d5dfff;
+    background: linear-gradient(145deg, #f4f7ff, #ffffff);
+}
+
+.card.accent-green {
+    border-color: #ccebe4;
+    background: linear-gradient(145deg, #f1fbf8, #ffffff);
+}
+
+.card.accent-gold {
+    border-color: #efdba9;
+    background: linear-gradient(145deg, #fff9eb, #ffffff);
+}
+
+.card.accent-purple {
+    border-color: #e5d8ff;
+    background: linear-gradient(145deg, #f9f5ff, #ffffff);
+}
+
+.card h3 {
+    margin: 0 0 12px;
+    font-size: 26px;
+    line-height: 1.4;
+}
+
+.card p,
+.card li {
+    color: #59657d;
+    font-size: 23px;
+    line-height: 1.62;
+}
+
+.card p {
+    margin: 0;
+}
+
+.layer-card {
+    min-height: 240px;
+}
+
+.layer-number {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    margin-bottom: 14px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #315cff;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.clean-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.clean-list li {
+    position: relative;
+    margin: 11px 0;
+    padding-left: 32px;
+}
+
+.clean-list li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 1px;
+    color: #00a896;
+    font-weight: 700;
+}
+
+.optional-list li::before {
+    content: "＋";
+    color: #9a6100;
+}
+
+.page-item {
+    padding: 22px 24px;
+    border: 2px solid #dce3f2;
+    border-radius: 20px;
+    background: #ffffff;
+}
+
+.page-item strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #17213a;
+    font-size: 24px;
+}
+
+.page-item span {
+    color: #64708a;
+    font-size: 21px;
+    line-height: 1.5;
+}
+
+.flow-box {
+    margin-top: 22px;
+    padding: 24px 30px;
+    border-radius: 20px;
+    background: #17213a;
+    color: #ffffff;
+    font-size: 25px;
+    line-height: 1.6;
+    letter-spacing: 0.5px;
+}
+
+.flow-box b {
+    color: #aebeff;
+}
+
+.note {
+    margin-top: 26px;
+    padding: 20px 24px;
+    border-left: 7px solid #f0a11a;
+    border-radius: 0 16px 16px 0;
+    background: #fff9eb;
+    color: #7b5615;
+    font-size: 22px;
+    line-height: 1.65;
+}
+
+.page-footer {
+    position: absolute;
+    right: 84px;
+    bottom: 34px;
+    left: 84px;
+    display: flex;
+    justify-content: space-between;
+    color: #8a94a8;
+    font-size: 18px;
+}
+
+.compact .card p,
+.compact .card li {
+    font-size: 22px;
+}
+
+.compact .section {
+    margin-top: 26px;
+}
+
+.tall-1500 {
+    min-height: 1500px;
+}

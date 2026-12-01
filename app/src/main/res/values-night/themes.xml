@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.YuLearnTask" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#9CB2FF</item>
+        <item name="colorOnPrimary">#0D245E</item>
+        <item name="colorSecondary">#6FDCCF</item>
+        <item name="android:colorAccent">#9CB2FF</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#111827</item>
+        <item name="android:navigationBarColor">#111827</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">#111827</item>
+        <item name="materialButtonStyle">@style/Widget.YuLearnTask.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.YuLearnTask.OutlinedButton</item>
+        <item name="textInputStyle">@style/Widget.YuLearnTask.TextInputLayout</item>
+    </style>
+</resources>

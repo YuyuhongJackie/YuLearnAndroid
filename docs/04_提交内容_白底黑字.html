@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>实验 1 提交内容</title>
+    <style>
+        html,
+        body {
+            width: 1600px;
+            margin: 0;
+            padding: 0;
+            background: #ffffff;
+            color: #111111;
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+
+        .document {
+            box-sizing: border-box;
+            width: 1600px;
+            padding: 86px 110px 96px;
+            background: #ffffff;
+        }
+
+        h1 {
+            margin: 0 0 34px;
+            font-size: 42px;
+            line-height: 1.45;
+        }
+
+        h2 {
+            margin: 42px 0 18px;
+            font-size: 34px;
+            line-height: 1.55;
+        }
+
+        p,
+        li {
+            margin: 12px 0;
+            font-size: 28px;
+            line-height: 1.82;
+            color: #191919;
+        }
+
+        ul,
+        ol {
+            margin: 12px 0;
+            padding-left: 52px;
+        }
+
+        .placeholder {
+            margin: 16px 0;
+            font-size: 27px;
+            line-height: 1.7;
+            color: #333333;
+        }
+
+        @media print {
+            html,
+            body,
+            .document {
+                width: 1600px;
+                background: #ffffff;
+            }
+        }
+    </style>
+</head>
+<body>
+<main class="document" id="document">
+    <h1>一、AI 生成的需求与分层设计</h1>
+
+    <h2>1. APP 开发目标</h2>
+    <p>项目名称为“YuLearn 任务簿”，面向需要安排课程复习、作业和课前准备的高校学生。核心价值是把较大的学习目标拆成具体任务，通过标题、描述、优先级和计划完成时间帮助用户明确下一步要做什么。</p>
+
+    <h2>2. 功能分层结构</h2>
+    <p>项目划分为四层：</p>
+    <ol>
+        <li>UI 层：四个 Activity、XML 布局和 RecyclerView Adapter，负责界面展示与用户操作。</li>
+        <li>业务层：负责输入校验、任务新增与更新、优先级转换、时间选择以及页面跳转。</li>
+        <li>服务层：规划使用 WorkManager 执行学习提醒和后台任务，本实验先完成依赖配置。</li>
+        <li>数据层：TaskRepository 管理本次实验的演示任务，SettingsRepository 使用 SharedPreferences 保存提醒和默认优先级。</li>
+    </ol>
+
+    <h2>3. 功能清单</h2>
+    <p>必做功能：任务列表、新增任务、任务详情、编辑任务、删除任务、设置、Intent 跳转、日期与时间选择、点击事件和 Toast。</p>
+    <p>拓展选做功能：SQLite 持久化、任务完成状态、任务筛选与排序、WorkManager 提醒、深色主题和搜索任务。</p>
+
+    <h2>4. 页面清单与跳转关系</h2>
+    <ul>
+        <li>MainActivity：任务首页和 RecyclerView 列表。</li>
+        <li>AddTaskActivity：新增任务。</li>
+        <li>TaskDetailActivity：接收 Intent 参数，展示、编辑和删除任务。</li>
+        <li>SettingActivity：保存提醒开关、提醒时间和新增任务的默认优先级。</li>
+    </ul>
+    <p>用户由 MainActivity 分别进入三个子页面；新增、编辑、删除或保存设置后，再返回 MainActivity。MainActivity 在 onResume 中刷新 RecyclerView。</p>
+
+    <h1>二、实验报告文字</h1>
+
+    <h2>1. 项目概述</h2>
+    <p>本项目是一个面向高校学生的移动端学习任务管理原型。首页展示任务数量和任务列表；用户可以新建任务，设置标题、描述、优先级和计划完成时间；点击任务卡片后可以进入详情页修改或删除任务；设置页可以调整学习提醒和新增任务的默认优先级。</p>
+
+    <h2>2. 架构设计</h2>
+    <p>项目采用 UI 层、业务层、服务层和数据层四层结构。UI 层由 MainActivity、AddTaskActivity、TaskDetailActivity、SettingActivity 及 XML 布局组成；业务层负责标题校验、任务状态更新、时间与优先级处理；服务层预留 WorkManager 后台提醒能力；数据层由内存任务仓库和 SharedPreferences 设置仓库组成。</p>
+    <p class="placeholder">【此处插入架构图 architecture.png】</p>
+
+    <h2>3. 页面跳转设计</h2>
+    <p>主页通过显式 Intent 分别进入新增页、详情页和设置页。进入详情页时，主页通过 Intent.putExtra 传递任务 ID、标题、描述、优先级和计划时间；详情页使用 getLongExtra、getStringExtra 和 getIntExtra 读取参数。子页面完成保存、删除或取消后返回主页，主页在 onResume 中重新读取任务并刷新列表。</p>
+    <p class="placeholder">【此处插入页面流程图 page-flow.png】</p>
+
+    <h2>4. UI 与交互设计</h2>
+    <p>首页使用 ConstraintLayout 组织顶部信息和任务列表，并通过 RecyclerView 与 ViewHolder 展示多条任务。新增页和详情页使用 TextInputLayout、MaterialButton、RadioGroup、DatePickerDialog 和 TimePickerDialog；设置页使用 SwitchCompat、单选项和时间选择器。保存、删除和设置保存均绑定点击事件，并通过 Toast 提示结果。</p>
+
+    <h2>5. 技术点说明</h2>
+    <ul>
+        <li>Activity：四个页面均在 AndroidManifest.xml 中注册。</li>
+        <li>Intent：使用显式 Intent 完成页面跳转，并使用 putExtra 传递任务数据。</li>
+        <li>布局：使用 ConstraintLayout、LinearLayout 和 RecyclerView 完成页面结构。</li>
+        <li>控件：使用输入框、按钮、单选按钮、提醒开关、日期与时间选择器。</li>
+        <li>事件：按钮点击、任务卡片点击和返回事件均绑定监听器。</li>
+        <li>数据：TaskRepository 保存演示任务，SharedPreferences 保存用户设置。</li>
+        <li>后台能力：Gradle 中配置 WorkManager 依赖，后续实验接入真实提醒。</li>
+    </ul>
+
+    <h1>三、结论</h1>
+    <p>实验完成了四个页面布局和页面跳转逻辑，实现了任务新增、查看、编辑和删除，以及设置保存和默认优先级生效。工程可以直接运行，并为后续接入 SQLite、Service、广播和 WorkManager 后台任务保留了分层基础。</p>
+</main>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.body.setAttribute(
+            "data-page-height",
+            String(Math.ceil(document.getElementById("document").getBoundingClientRect().height))
+        );
+    });
+</script>
+</body>
+</html>

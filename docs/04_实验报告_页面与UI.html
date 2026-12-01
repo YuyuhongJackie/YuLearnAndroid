@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>实验报告 2</title>
+    <link rel="stylesheet" href="submission-pages.css">
+</head>
+<body>
+<main class="page">
+    <p class="eyebrow">实验 1 · 实验报告</p>
+    <h1>页面跳转与 UI 交互设计（2/3）</h1>
+    <p class="subtitle">使用显式 Intent 统一传递课程任务上下文</p>
+    <div class="rule"></div>
+
+    <section class="section">
+        <h2 class="section-title">页面跳转设计</h2>
+        <p class="lead">主页通过显式 Intent 分别进入新增页、详情页和设置页。进入详情页时，主页通过 Intent.putExtra 传递任务 ID、标题、描述、优先级和计划时间；详情页使用 getLongExtra、getStringExtra 和 getIntExtra 读取参数。</p>
+        <div class="flow-box">MainActivity → AddTaskActivity　｜　MainActivity → TaskDetailActivity　｜　MainActivity → SettingActivity</div>
+        <div class="note">子页面完成保存、删除或取消后返回主页。MainActivity 在 onResume 中重新读取任务，并刷新 RecyclerView，保证新增、编辑和删除结果立即显示。</div>
+    </section>
+
+    <section class="section">
+        <h2 class="section-title">UI 与交互设计</h2>
+        <div class="grid-2">
+            <article class="card accent-blue">
+                <h3>首页与列表</h3>
+                <p>使用 ConstraintLayout 组织顶部信息，RecyclerView 与 ViewHolder 展示任务卡片，并由 Adapter 绑定标题、描述、时间和优先级。</p>
+            </article>
+            <article class="card accent-green">
+                <h3>表单与选择器</h3>
+                <p>新增页和详情页使用 TextInputLayout、MaterialButton、RadioGroup、DatePickerDialog 和 TimePickerDialog。</p>
+            </article>
+            <article class="card accent-gold">
+                <h3>设置与反馈</h3>
+                <p>设置页使用 SwitchCompat、单选项和时间选择器；保存、删除和设置保存均绑定点击事件，并通过 Toast 反馈结果。</p>
+            </article>
+            <article class="card accent-purple">
+                <h3>状态刷新</h3>
+                <p>任务列表由 onResume 刷新；设置通过 SharedPreferences 持久保存；WorkManager 依赖已加入工程。</p>
+            </article>
+        </div>
+    </section>
+
+    <footer class="page-footer">
+        <span>YuLearn 任务簿 · 实验 1</span>
+        <span>4 / 7</span>
+    </footer>
+</main>
+</body>
+</html>

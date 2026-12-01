@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="header" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2449D8"/>
+      <stop offset="100%" stop-color="#536DFE"/>
+    </linearGradient>
+    <linearGradient id="main" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#315CFF"/>
+      <stop offset="100%" stop-color="#2449D8"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#1C2B4A" flood-opacity="0.12"/>
+    </filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#66738C"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#315CFF"/>
+    </marker>
+    <style>
+      text { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+      .title { fill: #FFFFFF; font-size: 58px; font-weight: 700; }
+      .subtitle { fill: #E4E9FF; font-size: 24px; }
+      .card-title { fill: #17213A; font-size: 29px; font-weight: 700; }
+      .card-body { fill: #64708A; font-size: 19px; }
+      .main-title { fill: #FFFFFF; font-size: 31px; font-weight: 700; }
+      .main-body { fill: #E4E9FF; font-size: 19px; }
+      .edge { fill: #315CFF; font-size: 18px; font-weight: 700; }
+      .return-edge { fill: #8A94A8; font-size: 17px; }
+      .legend { fill: #64708A; font-size: 17px; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="#F5F7FC"/>
+  <rect width="1600" height="126" fill="url(#header)"/>
+  <text x="76" y="60" class="title">页面跳转关系图</text>
+  <text x="78" y="98" class="subtitle">四个 Activity 的完整交互闭环</text>
+
+  <g filter="url(#shadow)">
+    <rect x="94" y="228" width="320" height="134" rx="24" fill="#FFFFFF" stroke="#D5DFFF" stroke-width="3"/>
+    <rect x="94" y="228" width="320" height="10" rx="5" fill="#315CFF"/>
+    <text x="126" y="284" class="card-title">AddTaskActivity</text>
+    <text x="126" y="322" class="card-body">填写标题、描述、优先级</text>
+    <text x="126" y="348" class="card-body">选择计划完成日期与时间</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="640" y="360" width="320" height="178" rx="28" fill="url(#main)"/>
+    <text x="680" y="424" class="main-title">MainActivity</text>
+    <text x="680" y="466" class="main-body">RecyclerView 任务首页</text>
+    <text x="680" y="497" class="main-body">新增入口 · 任务列表 · 设置入口</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1186" y="228" width="320" height="134" rx="24" fill="#FFFFFF" stroke="#D5DFFF" stroke-width="3"/>
+    <rect x="1186" y="228" width="320" height="10" rx="5" fill="#00A896"/>
+    <text x="1218" y="284" class="card-title">TaskDetailActivity</text>
+    <text x="1218" y="322" class="card-body">Intent.putExtra 接收参数</text>
+    <text x="1218" y="348" class="card-body">编辑、保存、删除任务</text>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="1186" y="590" width="320" height="134" rx="24" fill="#FFFFFF" stroke="#D5DFFF" stroke-width="3"/>
+    <rect x="1186" y="590" width="320" height="10" rx="5" fill="#F0A11A"/>
+    <text x="1218" y="646" class="card-title">SettingActivity</text>
+    <text x="1218" y="684" class="card-body">提醒开关与提醒时间</text>
+    <text x="1218" y="710" class="card-body">新增任务默认优先级</text>
+  </g>
+
+  <path d="M 640 424 C 548 424, 492 298, 414 298" fill="none" stroke="#315CFF" stroke-width="4" marker-end="url(#arrowBlue)"/>
+  <text x="480" y="274" class="edge">点击“新增任务”</text>
+
+  <path d="M 960 396 C 1040 396, 1085 298, 1186 298" fill="none" stroke="#315CFF" stroke-width="4" marker-end="url(#arrowBlue)"/>
+  <text x="930" y="249" class="edge">点击任务卡片</text>
+  <text x="930" y="274" class="edge">Intent.putExtra 传参</text>
+
+  <path d="M 960 486 C 1040 486, 1100 655, 1186 655" fill="none" stroke="#315CFF" stroke-width="4" marker-end="url(#arrowBlue)"/>
+  <text x="1020" y="500" class="edge">点击“设置”</text>
+
+  <path d="M 414 340 C 500 380, 520 520, 640 500" fill="none" stroke="#8A94A8" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#arrow)"/>
+  <text x="402" y="508" class="return-edge">保存 / 取消后返回</text>
+
+  <path d="M 1186 332 C 1090 370, 1070 425, 960 430" fill="none" stroke="#8A94A8" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#arrow)"/>
+  <text x="1018" y="446" class="return-edge">保存 / 删除后返回</text>
+
+  <path d="M 1186 688 C 1070 704, 1060 535, 960 516" fill="none" stroke="#8A94A8" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#arrow)"/>
+  <text x="1038" y="704" class="return-edge">保存 / 返回</text>
+
+  <rect x="94" y="574" width="500" height="158" rx="22" fill="#FFFFFF" stroke="#D8DFEC" stroke-width="2"/>
+  <text x="122" y="616" class="card-title">页面刷新规则</text>
+  <text x="122" y="655" class="card-body">返回 MainActivity 后，onResume() 重新读取任务</text>
+  <text x="122" y="686" class="card-body">新增、编辑或删除结果立即反映到 RecyclerView</text>
+  <text x="122" y="717" class="card-body">设置通过 SharedPreferences 保存</text>
+
+  <circle cx="100" cy="824" r="10" fill="#315CFF"/>
+  <text x="124" y="831" class="legend">实线：从首页进入子页面</text>
+  <line x1="390" y1="824" x2="440" y2="824" stroke="#8A94A8" stroke-width="3" stroke-dasharray="10 8"/>
+  <text x="458" y="831" class="legend">虚线：返回首页</text>
+</svg>
