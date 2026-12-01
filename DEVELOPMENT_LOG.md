@@ -307,3 +307,9 @@ gradlew.bat clean assembleDebug lintDebug
 - 个人演示视频不纳入 Git，避免提交私人录像和大体积媒体。
 
 GitHub 远程仓库尚未创建，因为本机没有 GitHub CLI、Token 或已配置的 GitHub 凭据。完成 GitHub 登录后可将本地 `main` 分支推送到私有仓库。
+
+### GitHub 远程仓库
+
+- 仓库名称：`YuLearnAndroid`
+- 远程地址：`https://github.com/YuyuhongJackie/YuLearnAndroid.git`
+- Gradle 根项目名称同步修改为 `YuLearnAndroid`。
