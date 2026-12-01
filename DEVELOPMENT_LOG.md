@@ -265,6 +265,42 @@ updatedAt
 6. 删除任务并重启，任务仍然不存在。
 7. 修改设置并重启，设置仍然保留。
 
+## 2026-12-01 实验 2 实现记录
+
+开发分支：`experiment2-sqlite`
+
+回退点：
+
+```text
+tag: experiment1-complete
+```
+
+新增或改造的文件：
+
+- `Task.java`：增加 Parcelable、截止时间、完成状态、提醒状态和时间戳。
+- `TaskDbHelper.java`：建库、建表、索引、示例数据和版本入口。
+- `TaskDao.java`：实现 insert、getAll、findById、update、delete 和未完成数量查询。
+- `TaskRepository.java`：从内存仓库改为 SQLite Repository。
+- `TaskDateUtils.java`：统一截止时间显示格式。
+- `AddTaskActivity.java`：保存任务到 SQLite，支持单任务提醒。
+- `TaskDetailActivity.java`：通过 Parcelable 接收实体，支持完成状态、提醒、编辑和删除。
+- `SettingActivity.java`：增加默认排序并保存到 SharedPreferences。
+- `MainActivity.java`：按默认排序读取 SQLite，统计未完成任务。
+- `TaskAdapter.java`：展示完成状态和提醒状态。
+
+验证记录：
+
+- 首次启动自动创建 3 条示例任务。
+- 新增测试任务后，待完成数量从 3 变为 4。
+- 强制停止并重新启动后，新增任务仍然存在。
+- 将测试任务标记完成后，待完成数量从 4 变为 3。
+- 读取 APP 私有目录数据库，确认 `task` 表、三个索引和四个任务行存在。
+- 删除测试任务并重启，任务不再出现。
+- 设置默认排序为优先级，重启后选项仍为优先级。
+- Lint：0 errors，仅保留 targetSdk 34 提示。
+- 最终 APK 版本：2.0（versionCode 2）。
+- 最终 APK SHA-256：`771434C1390C02901D69DFEC3D8E9A5C62F752002DF40735587FAA9AE9A466B2`。
+
 ## 环境复现
 
 运行当前实验 1 APP：

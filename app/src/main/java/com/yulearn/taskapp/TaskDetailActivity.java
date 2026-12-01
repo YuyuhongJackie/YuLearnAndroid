@@ -4,11 +4,14 @@ import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SwitchCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -16,37 +19,27 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.yulearn.taskapp.data.TaskRepository;
 import com.yulearn.taskapp.model.Task;
+import com.yulearn.taskapp.util.TaskDateUtils;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
-import java.util.Locale;
 
 public class TaskDetailActivity extends AppCompatActivity {
-    private static final String EXTRA_TASK_ID = "task_id";
-    private static final String EXTRA_TASK_TITLE = "task_title";
-    private static final String EXTRA_TASK_DESCRIPTION = "task_description";
-    private static final String EXTRA_TASK_PRIORITY = "task_priority";
-    private static final String EXTRA_TASK_DUE_AT = "task_due_at";
+    private static final String EXTRA_TASK = "extra_task";
 
     private final Calendar selectedDue = Calendar.getInstance();
-    private final SimpleDateFormat formatter =
-            new SimpleDateFormat("M月d日 HH:mm", Locale.CHINA);
 
-    private long taskId;
+    private Task loadedTask;
     private TextInputLayout titleLayout;
     private TextInputEditText titleInput;
     private TextInputEditText descriptionInput;
-    private android.widget.RadioGroup priorityGroup;
+    private RadioGroup priorityGroup;
     private TextView dueAtValue;
+    private SwitchCompat taskCompletedSwitch;
+    private SwitchCompat taskReminderSwitch;
 
     public static Intent createIntent(Context context, Task task) {
         return new Intent(context, TaskDetailActivity.class)
-                .putExtra(EXTRA_TASK_ID, task.getId())
-                .putExtra(EXTRA_TASK_TITLE, task.getTitle())
-                .putExtra(EXTRA_TASK_DESCRIPTION, task.getDescription())
-                .putExtra(EXTRA_TASK_PRIORITY, task.getPriority())
-                .putExtra(EXTRA_TASK_DUE_AT, task.getDueAt());
+                .putExtra(EXTRA_TASK, task);
     }
 
     @Override
@@ -54,8 +47,8 @@ public class TaskDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_task_detail);
 
-        taskId = getIntent().getLongExtra(EXTRA_TASK_ID, -1L);
-        if (taskId < 0) {
+        loadedTask = readTaskFromIntent();
+        if (loadedTask == null) {
             Toast.makeText(this, R.string.task_missing, Toast.LENGTH_SHORT).show();
             finish();
             return;
@@ -66,29 +59,33 @@ public class TaskDetailActivity extends AppCompatActivity {
         descriptionInput = findViewById(R.id.descriptionInput);
         priorityGroup = findViewById(R.id.priorityGroup);
         dueAtValue = findViewById(R.id.dueAtValue);
+        taskCompletedSwitch = findViewById(R.id.taskCompletedSwitch);
+        taskReminderSwitch = findViewById(R.id.taskReminderSwitch);
 
-        loadIntentValues();
+        loadTaskValues();
         bindActions();
     }
 
-    private void loadIntentValues() {
+    @SuppressWarnings("deprecation")
+    private Task readTaskFromIntent() {
         Intent intent = getIntent();
-        titleInput.setText(intent.getStringExtra(EXTRA_TASK_TITLE));
-        descriptionInput.setText(intent.getStringExtra(EXTRA_TASK_DESCRIPTION));
-        priorityGroup.check(priorityId(
-                intent.getIntExtra(EXTRA_TASK_PRIORITY, Task.PRIORITY_MEDIUM)
-        ));
-
-        String dueAt = intent.getStringExtra(EXTRA_TASK_DUE_AT);
-        dueAtValue.setText(dueAt);
-
-        try {
-            if (dueAt != null) {
-                selectedDue.setTime(formatter.parse(dueAt));
-            }
-        } catch (ParseException ignored) {
-            // The text is still shown if a sample task uses a human-readable date.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return intent.getParcelableExtra(EXTRA_TASK, Task.class);
         }
+        return intent.getParcelableExtra(EXTRA_TASK);
+    }
+
+    private void loadTaskValues() {
+        titleInput.setText(loadedTask.getTitle());
+        descriptionInput.setText(loadedTask.getDescription());
+        priorityGroup.check(priorityId(loadedTask.getPriority()));
+        taskCompletedSwitch.setChecked(loadedTask.isCompleted());
+        taskReminderSwitch.setChecked(loadedTask.isReminderEnabled());
+
+        if (loadedTask.getDeadlineAt() > 0L) {
+            selectedDue.setTimeInMillis(loadedTask.getDeadlineAt());
+        }
+        dueAtValue.setText(TaskDateUtils.format(selectedDue.getTimeInMillis()));
     }
 
     private void bindActions() {
@@ -128,7 +125,11 @@ public class TaskDetailActivity extends AppCompatActivity {
                 (view, hourOfDay, minute) -> {
                     selectedDue.set(Calendar.HOUR_OF_DAY, hourOfDay);
                     selectedDue.set(Calendar.MINUTE, minute);
-                    dueAtValue.setText(formatter.format(selectedDue.getTime()));
+                    selectedDue.set(Calendar.SECOND, 0);
+                    selectedDue.set(Calendar.MILLISECOND, 0);
+                    dueAtValue.setText(TaskDateUtils.format(
+                            selectedDue.getTimeInMillis()
+                    ));
                 },
                 selectedDue.get(Calendar.HOUR_OF_DAY),
                 selectedDue.get(Calendar.MINUTE),
@@ -146,15 +147,19 @@ public class TaskDetailActivity extends AppCompatActivity {
         titleLayout.setError(null);
 
         Task task = new Task(
-                taskId,
+                loadedTask.getId(),
                 title,
                 valueOf(descriptionInput),
                 selectedPriority(),
-                dueAtValue.getText().toString()
+                selectedDue.getTimeInMillis(),
+                taskCompletedSwitch.isChecked(),
+                taskReminderSwitch.isChecked(),
+                loadedTask.getCreatedAt(),
+                loadedTask.getUpdatedAt()
         );
-        boolean updated = TaskRepository.getInstance().update(task);
+        boolean updated = TaskRepository.getInstance(this).update(task);
         if (!updated) {
-            Toast.makeText(this, R.string.task_missing, Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.task_update_failed, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -168,9 +173,16 @@ public class TaskDetailActivity extends AppCompatActivity {
                 .setMessage(R.string.delete_confirm_message)
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.delete, (dialog, which) -> {
-                    TaskRepository.getInstance().delete(taskId);
-                    Toast.makeText(this, R.string.task_deleted, Toast.LENGTH_SHORT).show();
-                    finish();
+                    boolean deleted = TaskRepository.getInstance(this)
+                            .delete(loadedTask.getId());
+                    Toast.makeText(
+                            this,
+                            deleted ? R.string.task_deleted : R.string.task_delete_failed,
+                            Toast.LENGTH_SHORT
+                    ).show();
+                    if (deleted) {
+                        finish();
+                    }
                 })
                 .show();
     }

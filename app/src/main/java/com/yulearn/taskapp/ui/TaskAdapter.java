@@ -1,6 +1,7 @@
 package com.yulearn.taskapp.ui;
 
 import android.content.res.ColorStateList;
+import android.graphics.Paint;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.yulearn.taskapp.R;
 import com.yulearn.taskapp.model.Task;
+import com.yulearn.taskapp.util.TaskDateUtils;
 
 public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
     public interface OnTaskClickListener {
@@ -45,7 +47,9 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
                     return oldItem.getTitle().equals(newItem.getTitle())
                             && oldItem.getDescription().equals(newItem.getDescription())
                             && oldItem.getPriority() == newItem.getPriority()
-                            && oldItem.getDueAt().equals(newItem.getDueAt());
+                            && oldItem.getDeadlineAt() == newItem.getDeadlineAt()
+                            && oldItem.isCompleted() == newItem.isCompleted()
+                            && oldItem.isReminderEnabled() == newItem.isReminderEnabled();
                 }
             };
 
@@ -79,10 +83,27 @@ public class TaskAdapter extends ListAdapter<Task, TaskAdapter.TaskViewHolder> {
         void bind(Task task) {
             title.setText(task.getTitle());
             description.setText(task.getDescription());
-            dueAt.setText(dueAt.getContext().getString(
-                    R.string.due_label,
-                    "计划 " + task.getDueAt()
-            ));
+            String deadline = TaskDateUtils.format(task.getDeadlineAt());
+            String schedule = dueAt.getContext().getString(
+                    task.isCompleted()
+                            ? R.string.task_completed_schedule
+                            : R.string.task_schedule,
+                    deadline
+            );
+            if (task.isReminderEnabled()) {
+                schedule = dueAt.getContext().getString(
+                        R.string.task_reminder_suffix,
+                        schedule
+                );
+            }
+            dueAt.setText(schedule);
+            int currentFlags = title.getPaintFlags();
+            if (task.isCompleted()) {
+                title.setPaintFlags(currentFlags | Paint.STRIKE_THRU_TEXT_FLAG);
+            } else {
+                title.setPaintFlags(currentFlags & ~Paint.STRIKE_THRU_TEXT_FLAG);
+            }
+            itemView.setAlpha(task.isCompleted() ? 0.68f : 1f);
 
             int textColor;
             int backgroundColor;

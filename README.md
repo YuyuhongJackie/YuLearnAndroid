@@ -1,6 +1,6 @@
-# YuLearn 任务簿
+# YuLearnAndroid
 
-实验 1“需求分析 + 架构设计 + UI 层开发”的可运行 Android 工程。
+包含实验 1 UI 层和实验 2 SQLite 数据持久化的可运行 Android 工程。
 
 ## 页面
 
@@ -22,11 +22,14 @@ MainActivity
 
 - Java + XML
 - ConstraintLayout、LinearLayout、RecyclerView
-- Intent 和 `putExtra` 显式传参
+- Parcelable Task 实体和 Intent 显式传参
 - 点击事件、Toast、Material AlertDialog
 - RadioGroup 单选
 - DatePickerDialog 和 TimePickerDialog
 - SharedPreferences 保存设置
+- SQLiteOpenHelper 建库、建表和版本管理
+- TaskDao 增、删、改、查
+- SQLite 数据持久化
 - WorkManager 依赖
 
 ## 打开和运行
@@ -41,7 +44,7 @@ MainActivity
 
 - 双击 `run-demo.bat` 启动模拟器并安装 APP。
 - 双击 `install-on-phone.bat` 安装到已连接的安卓手机。
-- 直接安装包：`dist/YuLearnTaskApp-实验1.apk`。
+- 实验 2 安装包生成后位于 `dist/YuLearnAndroid-实验2.apk`。
 - 录屏步骤：`docs/05_启动与录屏说明.md`。
 
 本工程目标版本：
@@ -52,10 +55,14 @@ MainActivity
 
 ## 实验范围
 
-本实验重点是 UI、Activity、Intent 和基础事件。任务数据暂存在内存中，关闭应用进程后会恢复三条示例任务；设置通过 SharedPreferences 保留。SQLite、真实通知和后台提醒属于后续实验。
+任务数据保存在 SQLite 数据库 `yulearn_tasks.db`，关闭并重新打开 APP 后仍然存在。提醒、默认优先级和默认排序通过 SharedPreferences 保存。
+
+当前 WorkManager 仅配置依赖，真实后台通知尚未实现。
 
 ## 提交材料
 
 - `docs/01_需求分析与分层设计.md`：可直接整理到课前文档。
 - `docs/02_实验报告提交稿.md`：实验报告文字。
 - `docs/03_录屏操作清单.md`：四个页面的演示顺序。
+- `docs/08_实验2_SQLite与JDBC对比.md`：实验 2 数据库与 JDBC 对比说明。
+- `docs/09_实验2_验收与录屏清单.md`：实验 2 持久化和 CRUD 验收流程。

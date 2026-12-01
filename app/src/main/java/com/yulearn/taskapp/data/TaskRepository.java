@@ -1,97 +1,52 @@
 package com.yulearn.taskapp.data;
 
+import android.content.Context;
+
 import com.yulearn.taskapp.model.Task;
 
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.List;
-import java.util.Locale;
 
 public final class TaskRepository {
-    private static final TaskRepository INSTANCE = new TaskRepository();
+    private static volatile TaskRepository instance;
 
-    private final List<Task> tasks = new ArrayList<>();
-    private long nextId = 4L;
+    private final TaskDao taskDao;
 
-    private TaskRepository() {
-        Calendar tomorrow = Calendar.getInstance();
-        tomorrow.add(Calendar.DAY_OF_MONTH, 1);
-        tomorrow.set(Calendar.HOUR_OF_DAY, 18);
-        tomorrow.set(Calendar.MINUTE, 0);
-
-        Calendar dayAfterTomorrow = (Calendar) tomorrow.clone();
-        dayAfterTomorrow.add(Calendar.DAY_OF_MONTH, 1);
-        dayAfterTomorrow.set(Calendar.HOUR_OF_DAY, 20);
-
-        SimpleDateFormat formatter =
-                new SimpleDateFormat("M月d日 HH:mm", Locale.CHINA);
-
-        tasks.add(new Task(
-                1L,
-                "整理需求分析笔记",
-                "提炼目标用户、核心价值和必做功能。",
-                Task.PRIORITY_HIGH,
-                formatter.format(tomorrow.getTime())
-        ));
-        tasks.add(new Task(
-                2L,
-                "完成四个页面 UI",
-                "任务首页、新增、详情编辑和设置页。",
-                Task.PRIORITY_MEDIUM,
-                formatter.format(dayAfterTomorrow.getTime())
-        ));
-        tasks.add(new Task(
-                3L,
-                "录制页面跳转视频",
-                "演示新增任务、查看详情和修改设置。",
-                Task.PRIORITY_LOW,
-                "本周五 21:00"
-        ));
+    private TaskRepository(Context context) {
+        taskDao = new TaskDao(context.getApplicationContext());
     }
 
-    public static TaskRepository getInstance() {
-        return INSTANCE;
-    }
-
-    public synchronized List<Task> getAll() {
-        return new ArrayList<>(tasks);
-    }
-
-    public synchronized Task findById(long id) {
-        for (Task task : tasks) {
-            if (task.getId() == id) {
-                return task;
+    public static TaskRepository getInstance(Context context) {
+        if (instance == null) {
+            synchronized (TaskRepository.class) {
+                if (instance == null) {
+                    instance = new TaskRepository(context);
+                }
             }
         }
-        return null;
+        return instance;
     }
 
-    public synchronized void add(Task task) {
-        tasks.add(0, task);
+    public long insert(Task task) {
+        return taskDao.insert(task);
     }
 
-    public synchronized long nextId() {
-        return nextId++;
+    public List<Task> getAll(int sortMode) {
+        return taskDao.getAll(sortMode);
     }
 
-    public synchronized boolean update(Task updatedTask) {
-        for (int index = 0; index < tasks.size(); index++) {
-            if (tasks.get(index).getId() == updatedTask.getId()) {
-                tasks.set(index, updatedTask);
-                return true;
-            }
-        }
-        return false;
+    public Task findById(long taskId) {
+        return taskDao.findById(taskId);
     }
 
-    public synchronized boolean delete(long id) {
-        for (int index = 0; index < tasks.size(); index++) {
-            if (tasks.get(index).getId() == id) {
-                tasks.remove(index);
-                return true;
-            }
-        }
-        return false;
+    public int countIncomplete() {
+        return taskDao.countIncomplete();
+    }
+
+    public boolean update(Task task) {
+        return taskDao.update(task);
+    }
+
+    public boolean delete(long taskId) {
+        return taskDao.delete(taskId);
     }
 }
