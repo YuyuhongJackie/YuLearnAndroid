@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
+import com.yulearn.taskapp.data.SettingsRepository;
 import com.yulearn.taskapp.data.TaskRepository;
 import com.yulearn.taskapp.model.Task;
 import com.yulearn.taskapp.ui.TaskAdapter;
@@ -29,7 +30,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        taskRepository = TaskRepository.getInstance();
+        taskRepository = TaskRepository.getInstance(this);
         taskList = findViewById(R.id.taskList);
         emptyState = findViewById(R.id.emptyState);
         taskCount = findViewById(R.id.taskCount);
@@ -57,9 +58,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void renderTasks() {
-        List<Task> tasks = taskRepository.getAll();
+        int sortMode = SettingsRepository.getDefaultSort(this);
+        List<Task> tasks = taskRepository.getAll(sortMode);
         taskAdapter.submitList(tasks);
-        taskCount.setText(getString(R.string.task_count, tasks.size()));
+        taskCount.setText(getString(
+                R.string.task_count,
+                taskRepository.countIncomplete()
+        ));
 
         boolean isEmpty = tasks.isEmpty();
         emptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);

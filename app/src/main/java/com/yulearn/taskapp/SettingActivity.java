@@ -18,6 +18,7 @@ public class SettingActivity extends AppCompatActivity {
     private SwitchCompat reminderSwitch;
     private TextView reminderTimeValue;
     private android.widget.RadioGroup defaultPriorityGroup;
+    private android.widget.RadioGroup defaultSortGroup;
     private int reminderMinute;
 
     @Override
@@ -28,12 +29,14 @@ public class SettingActivity extends AppCompatActivity {
         reminderSwitch = findViewById(R.id.reminderSwitch);
         reminderTimeValue = findViewById(R.id.reminderTimeValue);
         defaultPriorityGroup = findViewById(R.id.defaultPriorityGroup);
+        defaultSortGroup = findViewById(R.id.defaultSortGroup);
 
         reminderSwitch.setChecked(SettingsRepository.isReminderEnabled(this));
         reminderMinute = SettingsRepository.getReminderMinute(this);
         defaultPriorityGroup.check(priorityId(
                 SettingsRepository.getDefaultPriority(this)
         ));
+        defaultSortGroup.check(sortId(SettingsRepository.getDefaultSort(this)));
         renderReminderTime();
 
         MaterialButton backButton = findViewById(R.id.backButton);
@@ -76,7 +79,8 @@ public class SettingActivity extends AppCompatActivity {
                 this,
                 reminderSwitch.isChecked(),
                 reminderMinute,
-                selectedPriority()
+                selectedPriority(),
+                selectedSort()
         );
         Toast.makeText(this, R.string.settings_saved, Toast.LENGTH_SHORT).show();
         finish();
@@ -101,5 +105,26 @@ public class SettingActivity extends AppCompatActivity {
             return R.id.priorityLow;
         }
         return R.id.priorityMedium;
+    }
+
+    private int selectedSort() {
+        int checkedId = defaultSortGroup.getCheckedRadioButtonId();
+        if (checkedId == R.id.sortPriority) {
+            return SettingsRepository.SORT_PRIORITY;
+        }
+        if (checkedId == R.id.sortRecent) {
+            return SettingsRepository.SORT_RECENT;
+        }
+        return SettingsRepository.SORT_DEADLINE;
+    }
+
+    private int sortId(int sortMode) {
+        if (sortMode == SettingsRepository.SORT_PRIORITY) {
+            return R.id.sortPriority;
+        }
+        if (sortMode == SettingsRepository.SORT_RECENT) {
+            return R.id.sortRecent;
+        }
+        return R.id.sortDeadline;
     }
 }

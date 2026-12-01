@@ -10,6 +10,11 @@ public final class SettingsRepository {
     private static final String KEY_REMINDER_ENABLED = "reminder_enabled";
     private static final String KEY_REMINDER_MINUTE = "reminder_minute";
     private static final String KEY_DEFAULT_PRIORITY = "default_priority";
+    private static final String KEY_DEFAULT_SORT = "default_sort";
+
+    public static final int SORT_DEADLINE = 0;
+    public static final int SORT_PRIORITY = 1;
+    public static final int SORT_RECENT = 2;
 
     private SettingsRepository() {
     }
@@ -33,17 +38,27 @@ public final class SettingsRepository {
         );
     }
 
+    public static int getDefaultSort(Context context) {
+        int sort = preferences(context).getInt(KEY_DEFAULT_SORT, SORT_DEADLINE);
+        if (sort == SORT_PRIORITY || sort == SORT_RECENT) {
+            return sort;
+        }
+        return SORT_DEADLINE;
+    }
+
     public static void save(
             Context context,
             boolean reminderEnabled,
             int reminderMinute,
-            int defaultPriority
+            int defaultPriority,
+            int defaultSort
     ) {
         preferences(context)
                 .edit()
                 .putBoolean(KEY_REMINDER_ENABLED, reminderEnabled)
                 .putInt(KEY_REMINDER_MINUTE, reminderMinute)
                 .putInt(KEY_DEFAULT_PRIORITY, defaultPriority)
+                .putInt(KEY_DEFAULT_SORT, defaultSort)
                 .apply();
     }
 }

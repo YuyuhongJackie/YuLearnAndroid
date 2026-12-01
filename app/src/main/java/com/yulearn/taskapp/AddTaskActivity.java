@@ -3,12 +3,12 @@ package com.yulearn.taskapp;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.os.Bundle;
-import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SwitchCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
@@ -31,6 +31,7 @@ public class AddTaskActivity extends AppCompatActivity {
     private TextInputEditText descriptionInput;
     private RadioGroup priorityGroup;
     private TextView dueAtValue;
+    private SwitchCompat taskReminderSwitch;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,12 +41,15 @@ public class AddTaskActivity extends AppCompatActivity {
         selectedDue.add(Calendar.DAY_OF_MONTH, 1);
         selectedDue.set(Calendar.HOUR_OF_DAY, 19);
         selectedDue.set(Calendar.MINUTE, 0);
+        selectedDue.set(Calendar.SECOND, 0);
+        selectedDue.set(Calendar.MILLISECOND, 0);
 
         titleLayout = findViewById(R.id.titleLayout);
         titleInput = findViewById(R.id.titleInput);
         descriptionInput = findViewById(R.id.descriptionInput);
         priorityGroup = findViewById(R.id.priorityGroup);
         dueAtValue = findViewById(R.id.dueAtValue);
+        taskReminderSwitch = findViewById(R.id.taskReminderSwitch);
 
         MaterialButton backButton = findViewById(R.id.backButton);
         backButton.setOnClickListener(view -> finish());
@@ -61,6 +65,7 @@ public class AddTaskActivity extends AppCompatActivity {
 
         int defaultPriority = SettingsRepository.getDefaultPriority(this);
         priorityGroup.check(priorityId(defaultPriority));
+        taskReminderSwitch.setChecked(SettingsRepository.isReminderEnabled(this));
         dueAtValue.setText(formatter.format(selectedDue.getTime()));
     }
 
@@ -104,17 +109,28 @@ public class AddTaskActivity extends AppCompatActivity {
         }
         titleLayout.setError(null);
 
-        TaskRepository repository = TaskRepository.getInstance();
+        TaskRepository repository = TaskRepository.getInstance(this);
         Task task = new Task(
-                repository.nextId(),
+                0L,
                 title,
                 valueOf(descriptionInput),
                 selectedPriority(),
-                formatter.format(selectedDue.getTime())
+                selectedDue.getTimeInMillis(),
+                false,
+                taskReminderSwitch.isChecked(),
+                0L,
+                0L
         );
-        repository.add(task);
+        long insertedId = repository.insert(task);
 
-        Toast.makeText(this, R.string.task_saved, Toast.LENGTH_SHORT).show();
+        Toast.makeText(
+                this,
+                insertedId > 0L ? R.string.task_saved : R.string.task_save_failed,
+                Toast.LENGTH_SHORT
+        ).show();
+        if (insertedId <= 0L) {
+            return;
+        }
         finish();
     }
 
