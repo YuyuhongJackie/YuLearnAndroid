@@ -306,10 +306,23 @@ gradlew.bat clean assembleDebug lintDebug
 - Git Bundle：`dist/YuLearnTaskApp-history.bundle`
 - 个人演示视频不纳入 Git，避免提交私人录像和大体积媒体。
 
-GitHub 远程仓库尚未创建，因为本机没有 GitHub CLI、Token 或已配置的 GitHub 凭据。完成 GitHub 登录后可将本地 `main` 分支推送到私有仓库。
+本地 `main` 分支已完成首次推送。
 
 ### GitHub 远程仓库
 
 - 仓库名称：`YuLearnAndroid`
-- 远程地址：`https://github.com/YuyuhongJackie/YuLearnAndroid.git`
+- 可见性：Public
+- 网页地址：`https://github.com/YuyuhongJackie/YuLearnAndroid`
+- SSH 地址：`git@github.com:YuyuhongJackie/YuLearnAndroid.git`
+- 默认分支：`main`
+- Deploy Key：`Codex Windows`
+- Deploy Key 权限：Read/write
+- 私钥位置：`C:\Users\12139\.ssh\yulearnandroid_deploy`
 - Gradle 根项目名称同步修改为 `YuLearnAndroid`。
+
+首次推送的两个基础提交：
+
+```text
+3e68f6a chore: archive experiment 1 project and documentation
+78c730f docs: record Chrome and local archive setup
+```
