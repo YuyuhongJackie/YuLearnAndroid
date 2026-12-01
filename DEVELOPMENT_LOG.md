@@ -284,3 +284,26 @@ install-on-phone.bat
 ```text
 gradlew.bat clean assembleDebug lintDebug
 ```
+
+## 2026-12-01 环境与版本存档
+
+### Google Chrome
+
+- 官方安装包：`C:\Software\Chrome\googlechromestandaloneenterprise64.msi`
+- 安装包来源：Google Chrome Enterprise 官方离线 MSI
+- 安装包大小：175,624,192 bytes
+- SHA-256：`AA958C31C82A744EBA52E1354BF2D97AE3B413D5ECD14125BDF7DB1B1F44C99B`
+- Authenticode：Valid
+- 签名主体：Google LLC
+- 安装版本：Google Chrome 158.0.8127.89
+- 安装路径：`C:\Program Files\Google\Chrome\Application\chrome.exe`
+
+### Git 本地存档
+
+- Git 仓库：`C:\Study\oxford_brookes_university\Smester\3level\IPD\YuLearnTaskApp`
+- 默认分支：`main`
+- 首次存档提交：`3e68f6a chore: archive experiment 1 project and documentation`
+- Git Bundle：`dist/YuLearnTaskApp-history.bundle`
+- 个人演示视频不纳入 Git，避免提交私人录像和大体积媒体。
+
+GitHub 远程仓库尚未创建，因为本机没有 GitHub CLI、Token 或已配置的 GitHub 凭据。完成 GitHub 登录后可将本地 `main` 分支推送到私有仓库。

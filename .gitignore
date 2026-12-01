@@ -11,6 +11,7 @@ captures/
 # Personal recordings and large transient files
 *.mp4
 dist/实验1提交包/演示视频.mp4
+*.bundle
 
 # OS-generated files
 Thumbs.db
