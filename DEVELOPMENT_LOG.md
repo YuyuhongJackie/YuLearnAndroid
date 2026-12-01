@@ -301,6 +301,12 @@ tag: experiment1-complete
 - 最终 APK 版本：2.0（versionCode 2）。
 - 最终 APK SHA-256：`771434C1390C02901D69DFEC3D8E9A5C62F752002DF40735587FAA9AE9A466B2`。
 
+录屏辅助：
+
+- `reset-app-data.bat`：清空 APP 测试数据并恢复 SQLite 示例任务。
+- `restart-app.bat`：强制停止并重新打开 APP，用于演示重启持久化。
+- `docs/11_实验2_OBS录屏操作.md`：OBS Studio 录制说明。
+
 ## 环境复现
 
 运行当前实验 1 APP：

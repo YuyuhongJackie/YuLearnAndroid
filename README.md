@@ -44,6 +44,8 @@ MainActivity
 
 - 双击 `run-demo.bat` 启动模拟器并安装 APP。
 - 双击 `install-on-phone.bat` 安装到已连接的安卓手机。
+- 双击 `reset-app-data.bat` 清空实验数据并恢复三条示例任务。
+- 双击 `restart-app.bat` 强制停止并重新打开 APP，用于验证持久化。
 - 实验 2 安装包生成后位于 `dist/YuLearnAndroid-实验2.apk`。
 - 录屏步骤：`docs/05_启动与录屏说明.md`。
 
@@ -66,3 +68,4 @@ MainActivity
 - `docs/03_录屏操作清单.md`：四个页面的演示顺序。
 - `docs/08_实验2_SQLite与JDBC对比.md`：实验 2 数据库与 JDBC 对比说明。
 - `docs/09_实验2_验收与录屏清单.md`：实验 2 持久化和 CRUD 验收流程。
+- `docs/11_实验2_OBS录屏操作.md`：OBS Studio 的场景、声音和录制步骤。
