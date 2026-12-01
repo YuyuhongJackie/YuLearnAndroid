@@ -299,7 +299,9 @@ tag: experiment1-complete
 - 设置默认排序为优先级，重启后选项仍为优先级。
 - Lint：0 errors，仅保留 targetSdk 34 提示。
 - 最终 APK 版本：2.0（versionCode 2）。
-- 最终 APK SHA-256：`771434C1390C02901D69DFEC3D8E9A5C62F752002DF40735587FAA9AE9A466B2`。
+- 最终 APK SHA-256：`BC458E4219188B9F27CEF414EBABF2785FA8E022A7B374A2EB8E6D0989CB9638`。
+- 全局提醒开关的首次安装默认值调整为关闭，避免未确认通知权限时显示可提醒。
+- 截止时间和优先级排序补齐 created_at ASC 次级条件，与最终数据库设计一致。
 
 录屏辅助：
 

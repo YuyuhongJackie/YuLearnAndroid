@@ -144,6 +144,7 @@ public final class TaskDao {
             return TaskDbHelper.COLUMN_COMPLETED + " ASC, " +
                     TaskDbHelper.COLUMN_PRIORITY + " DESC, " +
                     TaskDbHelper.COLUMN_DEADLINE_AT + " ASC, " +
+                    TaskDbHelper.COLUMN_CREATED_AT + " ASC, " +
                     TaskDbHelper.COLUMN_ID + " DESC";
         }
         if (sortMode == SettingsRepository.SORT_RECENT) {
@@ -153,6 +154,7 @@ public final class TaskDao {
         }
         return TaskDbHelper.COLUMN_COMPLETED + " ASC, " +
                 TaskDbHelper.COLUMN_DEADLINE_AT + " ASC, " +
+                TaskDbHelper.COLUMN_CREATED_AT + " ASC, " +
                 TaskDbHelper.COLUMN_ID + " DESC";
     }
 }

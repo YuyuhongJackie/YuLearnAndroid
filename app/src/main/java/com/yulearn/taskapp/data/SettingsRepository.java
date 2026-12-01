@@ -24,7 +24,7 @@ public final class SettingsRepository {
     }
 
     public static boolean isReminderEnabled(Context context) {
-        return preferences(context).getBoolean(KEY_REMINDER_ENABLED, true);
+        return preferences(context).getBoolean(KEY_REMINDER_ENABLED, false);
     }
 
     public static int getReminderMinute(Context context) {
