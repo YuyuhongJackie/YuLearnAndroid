@@ -7,21 +7,20 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.yulearn.taskapp.data.SettingsRepository;
-import com.yulearn.taskapp.data.TaskRepository;
 import com.yulearn.taskapp.model.Task;
+import com.yulearn.taskapp.service.TaskService;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 
-public class AddTaskActivity extends AppCompatActivity {
+public class AddTaskActivity extends BoundTaskActivity {
     private final Calendar selectedDue = Calendar.getInstance();
     private final SimpleDateFormat formatter =
             new SimpleDateFormat("M月d日 HH:mm", Locale.CHINA);
@@ -69,6 +68,11 @@ public class AddTaskActivity extends AppCompatActivity {
         dueAtValue.setText(formatter.format(selectedDue.getTime()));
     }
 
+    @Override
+    protected void onTaskServiceConnected(TaskService.TaskBinder binder) {
+        // The service stays ready for the save action.
+    }
+
     private void showDatePicker() {
         DatePickerDialog dialog = new DatePickerDialog(
                 this,
@@ -109,7 +113,6 @@ public class AddTaskActivity extends AppCompatActivity {
         }
         titleLayout.setError(null);
 
-        TaskRepository repository = TaskRepository.getInstance(this);
         Task task = new Task(
                 0L,
                 title,
@@ -121,17 +124,23 @@ public class AddTaskActivity extends AppCompatActivity {
                 0L,
                 0L
         );
-        long insertedId = repository.insert(task);
-
-        Toast.makeText(
-                this,
-                insertedId > 0L ? R.string.task_saved : R.string.task_save_failed,
-                Toast.LENGTH_SHORT
-        ).show();
-        if (insertedId <= 0L) {
-            return;
-        }
-        finish();
+        runWithTaskService(binder -> {
+            long insertedId = binder.addTask(task);
+            Toast.makeText(
+                    this,
+                    insertedId > 0L ? R.string.task_saved : R.string.task_save_failed,
+                    Toast.LENGTH_SHORT
+            ).show();
+            if (insertedId <= 0L) {
+                return;
+            }
+            TaskBroadcastContract.sendTaskChanged(
+                    this,
+                    TaskBroadcastContract.OPERATION_ADDED,
+                    insertedId
+            );
+            finish();
+        });
     }
 
     private int selectedPriority() {

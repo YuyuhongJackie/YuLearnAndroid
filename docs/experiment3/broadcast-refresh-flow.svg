@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6"
+            orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#315be7"/>
+    </marker>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#16244a" flood-opacity=".10"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="#f5f7fb"/>
+  <text x="80" y="78" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="42" font-weight="700" fill="#172033">实验 3｜自定义广播刷新流程</text>
+  <text x="80" y="118" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="19" fill="#667085">任务写入成功后发送应用内显式广播，首页接收后通过 Binder 重新读取并刷新列表。</text>
+
+  <rect x="60" y="178" width="280" height="255" rx="22" fill="#ffffff"
+        stroke="#dce3f0" filter="url(#shadow)"/>
+  <rect x="60" y="178" width="280" height="64" rx="22" fill="#e9efff"/>
+  <rect x="60" y="220" width="280" height="22" fill="#e9efff"/>
+  <text x="92" y="220" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="23" font-weight="700" fill="#2449ad">1. 页面执行操作</text>
+  <text x="92" y="292" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="18" fill="#24314d">AddTaskActivity</text>
+  <text x="92" y="324" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="18" fill="#24314d">TaskDetailActivity</text>
+  <text x="92" y="372" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#667085">新增 / 修改 / 完成 / 删除</text>
+  <text x="92" y="402" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#667085">调用 TaskBinder 方法</text>
+
+  <rect x="395" y="178" width="280" height="255" rx="22" fill="#ffffff"
+        stroke="#dce3f0" filter="url(#shadow)"/>
+  <rect x="395" y="178" width="280" height="64" rx="22" fill="#e8f7ef"/>
+  <rect x="395" y="220" width="280" height="22" fill="#e8f7ef"/>
+  <text x="427" y="220" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="23" font-weight="700" fill="#13724a">2. Binder 写入</text>
+  <text x="427" y="292" font-family="Arial, sans-serif"
+        font-size="20" font-weight="700" fill="#13724a">TaskService</text>
+  <text x="427" y="326" font-family="Arial, sans-serif"
+        font-size="17" fill="#667085">TaskRepository → TaskDao</text>
+  <text x="427" y="372" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#667085">只有写入成功才发送广播</text>
+  <text x="427" y="402" font-family="Arial, sans-serif"
+        font-size="16" fill="#667085">SQLite transaction completed</text>
+
+  <rect x="730" y="178" width="300" height="255" rx="22" fill="#ffffff"
+        stroke="#dce3f0" filter="url(#shadow)"/>
+  <rect x="730" y="178" width="300" height="64" rx="22" fill="#fff4e8"/>
+  <rect x="730" y="220" width="300" height="22" fill="#fff4e8"/>
+  <text x="762" y="220" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="23" font-weight="700" fill="#9a5a10">3. 发送自定义广播</text>
+  <text x="762" y="290" font-family="Arial, sans-serif"
+        font-size="16" font-weight="700" fill="#9a5a10">ACTION_TASK_DATA_CHANGED</text>
+  <text x="762" y="326" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#667085">intent.setPackage(app package)</text>
+  <text x="762" y="362" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#667085">附带 operation 与 taskId</text>
+  <text x="762" y="398" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#667085">显式限定接收范围</text>
+
+  <rect x="1095" y="178" width="445" height="255" rx="22" fill="#24314d"
+        filter="url(#shadow)"/>
+  <text x="1127" y="220" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="23" font-weight="700" fill="#ffffff">4. 首页动态接收</text>
+  <text x="1127" y="282" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="17" fill="#e8edf7">MainActivity.taskDataReceiver</text>
+  <text x="1127" y="320" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#cbd5e1">ContextCompat.registerReceiver(...)</text>
+  <text x="1127" y="355" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#cbd5e1">RECEIVER_NOT_EXPORTED：仅应用内</text>
+  <text x="1127" y="390" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#cbd5e1">onCreate 注册 / onDestroy 注销</text>
+
+  <line x1="340" y1="305" x2="395" y2="305" stroke="#315be7"
+        stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="675" y1="305" x2="730" y2="305" stroke="#315be7"
+        stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="1030" y1="305" x2="1095" y2="305" stroke="#315be7"
+        stroke-width="4" marker-end="url(#arrow)"/>
+
+  <rect x="1110" y="500" width="420" height="190" rx="22" fill="#ffffff"
+        stroke="#dce3f0" filter="url(#shadow)"/>
+  <text x="1142" y="543" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#2449ad">5. Binder 重新查询</text>
+  <text x="1142" y="584" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="17" fill="#24314d">getAllTasks(defaultSort)</text>
+  <text x="1142" y="617" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="17" fill="#24314d">countIncompleteTasks()</text>
+  <text x="1142" y="651" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#667085">接收后立即调用，不在广播中传大对象</text>
+
+  <rect x="625" y="500" width="420" height="190" rx="22" fill="#ffffff"
+        stroke="#dce3f0" filter="url(#shadow)"/>
+  <text x="657" y="543" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#13724a">6. 更新 RecyclerView</text>
+  <text x="657" y="584" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="17" fill="#24314d">submitList(newTasks)</text>
+  <text x="657" y="617" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="17" fill="#24314d">更新待完成数量与空状态</text>
+  <text x="657" y="651" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#667085">状态文案显示“广播已接收 · 列表已刷新”</text>
+
+  <path d="M1320 433 L1320 500" fill="none" stroke="#315be7"
+        stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="1110" y1="598" x2="1045" y2="598" stroke="#315be7"
+        stroke-width="4" marker-end="url(#arrow)"/>
+
+  <rect x="60" y="500" width="500" height="190" rx="22" fill="#ffffff"
+        stroke="#dce3f0" filter="url(#shadow)"/>
+  <text x="92" y="543" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#24314d">生命周期约束</text>
+  <text x="92" y="584" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="17" fill="#24314d">Receiver 在 MainActivity.onCreate 注册</text>
+  <text x="92" y="617" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="17" fill="#24314d">MainActivity.onDestroy 注销</text>
+  <text x="92" y="651" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#667085">Activity 离开页面期间也能收到变更，返回时数据已刷新</text>
+
+  <rect x="60" y="735" width="1480" height="92" rx="18" fill="#e9efff"/>
+  <text x="92" y="774" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="18" font-weight="700" fill="#2449ad">验收证据</text>
+  <text x="92" y="805" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="17" fill="#405684">新增后待完成数从 3 变 4；完成后从 4 变 3；删除后测试任务消失；首页状态文案持续显示广播已接收。</text>
+</svg>

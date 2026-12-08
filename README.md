@@ -1,6 +1,6 @@
 # YuLearnAndroid
 
-包含实验 1 UI 层和实验 2 SQLite 数据持久化的可运行 Android 工程。
+包含实验 1 UI 层、实验 2 SQLite 数据持久化和实验 3 BoundService/广播机制的可运行 Android 工程。
 
 ## 页面
 
@@ -30,6 +30,10 @@ MainActivity
 - SQLiteOpenHelper 建库、建表和版本管理
 - TaskDao 增、删、改、查
 - SQLite 数据持久化
+- TaskService 自定义 BoundService 和 Local Binder
+- ServiceConnection、IBinder 和绑定生命周期管理
+- 应用内自定义广播、动态 Receiver 和列表自动刷新
+- Android 13 POST_NOTIFICATIONS 动态权限
 - WorkManager 依赖
 
 ## 打开和运行
@@ -57,7 +61,7 @@ MainActivity
 
 ## 实验范围
 
-任务数据保存在 SQLite 数据库 `yulearn_tasks.db`，关闭并重新打开 APP 后仍然存在。提醒、默认优先级和默认排序通过 SharedPreferences 保存。
+任务数据保存在 SQLite 数据库 `yulearn_tasks.db`，关闭并重新打开 APP 后仍然存在。Activity 只通过 TaskService 暴露的 TaskBinder 访问任务数据。任务变更后发送应用内显式广播，首页接收并自动刷新。提醒、默认优先级和默认排序通过 SharedPreferences 保存。
 
 当前 WorkManager 仅配置依赖，真实后台通知尚未实现。
 
@@ -69,3 +73,6 @@ MainActivity
 - `docs/08_实验2_SQLite与JDBC对比.md`：实验 2 数据库与 JDBC 对比说明。
 - `docs/09_实验2_验收与录屏清单.md`：实验 2 持久化和 CRUD 验收流程。
 - `docs/11_实验2_OBS录屏操作.md`：OBS Studio 的场景、声音和录制步骤。
+- `docs/13_实验3_Service与广播报告.md`：Binder 与广播实现报告。
+- `docs/14_实验3_验收与提交说明.md`：实验 3 截图、解释文字和提交方式。
+- `docs/15_实验3_AI交互提示词.md`：实验 3 课前 AI 交互设计记录。
