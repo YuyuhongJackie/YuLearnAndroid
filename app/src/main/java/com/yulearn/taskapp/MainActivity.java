@@ -13,20 +13,30 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.yulearn.taskapp.data.SettingsRepository;
 import com.yulearn.taskapp.model.Task;
 import com.yulearn.taskapp.service.TaskService;
 import com.yulearn.taskapp.ui.TaskAdapter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends BoundTaskActivity {
+    private static final int FILTER_ALL = 0;
+    private static final int FILTER_PENDING = 1;
+    private static final int FILTER_COMPLETED = 2;
+
     private TaskAdapter taskAdapter;
     private RecyclerView taskList;
     private View emptyState;
+    private TextView emptyTitle;
+    private TextView emptyMessage;
     private TextView taskCount;
     private TextView syncStatus;
+    private ChipGroup taskFilterGroup;
+    private int filterMode = FILTER_ALL;
     private boolean receiverRegistered;
     private boolean broadcastRefreshReceived;
 
@@ -51,8 +61,11 @@ public class MainActivity extends BoundTaskActivity {
 
         taskList = findViewById(R.id.taskList);
         emptyState = findViewById(R.id.emptyState);
+        emptyTitle = findViewById(R.id.emptyTitle);
+        emptyMessage = findViewById(R.id.emptyMessage);
         taskCount = findViewById(R.id.taskCount);
         syncStatus = findViewById(R.id.syncStatus);
+        taskFilterGroup = findViewById(R.id.taskFilterGroup);
         syncStatus.setText(R.string.binder_service_connecting);
 
         taskAdapter = new TaskAdapter(this::openTaskDetail);
@@ -69,6 +82,20 @@ public class MainActivity extends BoundTaskActivity {
         settingsButton.setOnClickListener(view ->
                 startActivity(new Intent(this, SettingActivity.class))
         );
+
+        taskFilterGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            int checkedId = checkedIds.isEmpty()
+                    ? R.id.filterAll
+                    : checkedIds.get(0);
+            if (checkedId == R.id.filterPending) {
+                filterMode = FILTER_PENDING;
+            } else if (checkedId == R.id.filterCompleted) {
+                filterMode = FILTER_COMPLETED;
+            } else {
+                filterMode = FILTER_ALL;
+            }
+            renderTasks();
+        });
 
         registerTaskDataReceiver();
     }
@@ -97,19 +124,49 @@ public class MainActivity extends BoundTaskActivity {
         }
         int sortMode = SettingsRepository.getDefaultSort(this);
         List<Task> tasks = binder.getAllTasks(sortMode);
-        taskAdapter.submitList(tasks);
+        List<Task> visibleTasks = filterTasks(tasks);
+        taskAdapter.submitList(visibleTasks);
         taskCount.setText(getString(
                 R.string.task_count,
                 binder.countIncompleteTasks()
         ));
 
-        boolean isEmpty = tasks.isEmpty();
+        boolean isEmpty = visibleTasks.isEmpty();
         emptyState.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
         taskList.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+        updateEmptyStateText();
     }
 
     private void openTaskDetail(Task task) {
         startActivity(TaskDetailActivity.createIntent(this, task));
+    }
+
+    private List<Task> filterTasks(List<Task> tasks) {
+        if (filterMode == FILTER_ALL) {
+            return tasks;
+        }
+        List<Task> filtered = new ArrayList<>();
+        for (Task task : tasks) {
+            if (filterMode == FILTER_PENDING && !task.isCompleted()) {
+                filtered.add(task);
+            } else if (filterMode == FILTER_COMPLETED && task.isCompleted()) {
+                filtered.add(task);
+            }
+        }
+        return filtered;
+    }
+
+    private void updateEmptyStateText() {
+        if (filterMode == FILTER_PENDING) {
+            emptyTitle.setText(R.string.empty_pending_title);
+            emptyMessage.setText(R.string.empty_pending_message);
+        } else if (filterMode == FILTER_COMPLETED) {
+            emptyTitle.setText(R.string.empty_completed_title);
+            emptyMessage.setText(R.string.empty_completed_message);
+        } else {
+            emptyTitle.setText(R.string.empty_title);
+            emptyMessage.setText(R.string.empty_message);
+        }
     }
 
     private void registerTaskDataReceiver() {

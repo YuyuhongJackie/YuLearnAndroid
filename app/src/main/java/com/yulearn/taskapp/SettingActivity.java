@@ -2,14 +2,15 @@ package com.yulearn.taskapp;
 
 import android.Manifest;
 import android.app.TimePickerDialog;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -17,10 +18,14 @@ import androidx.core.content.ContextCompat;
 import com.google.android.material.button.MaterialButton;
 import com.yulearn.taskapp.data.SettingsRepository;
 import com.yulearn.taskapp.model.Task;
+import com.yulearn.taskapp.service.TaskService;
+import com.yulearn.taskapp.util.TaskTextExporter;
+import com.yulearn.taskapp.work.TaskReminderScheduler;
 
+import java.util.List;
 import java.util.Locale;
 
-public class SettingActivity extends AppCompatActivity {
+public class SettingActivity extends BoundTaskActivity {
     private static final int REQUEST_NOTIFICATION_PERMISSION = 1001;
 
     private SwitchCompat reminderSwitch;
@@ -63,6 +68,17 @@ public class SettingActivity extends AppCompatActivity {
 
         MaterialButton saveButton = findViewById(R.id.saveButton);
         saveButton.setOnClickListener(view -> saveSettings());
+
+        MaterialButton exportTasksButton = findViewById(R.id.exportTasksButton);
+        exportTasksButton.setOnClickListener(view -> exportTasks());
+
+        MaterialButton testReminderButton = findViewById(R.id.testReminderButton);
+        testReminderButton.setOnClickListener(view -> testBackgroundReminder());
+    }
+
+    @Override
+    protected void onTaskServiceConnected(TaskService.TaskBinder binder) {
+        // The service is used for schedule refresh and text export.
     }
 
     private void showTimePicker() {
@@ -95,15 +111,109 @@ public class SettingActivity extends AppCompatActivity {
             requestNotificationPermission();
             return;
         }
+        boolean reminderEnabled = reminderSwitch.isChecked();
         SettingsRepository.save(
                 this,
-                reminderSwitch.isChecked(),
+                reminderEnabled,
                 reminderMinute,
                 selectedPriority(),
                 selectedSort()
         );
-        Toast.makeText(this, R.string.settings_saved, Toast.LENGTH_SHORT).show();
-        finish();
+        runWithTaskService(binder -> {
+            binder.refreshReminderSchedules();
+            Toast.makeText(
+                    this,
+                    R.string.settings_saved,
+                    Toast.LENGTH_SHORT
+            ).show();
+            finish();
+        });
+    }
+
+    private void exportTasks() {
+        runWithTaskService(binder -> {
+            List<Task> tasks = binder.getAllTasks(
+                    SettingsRepository.getDefaultSort(this)
+            );
+            String exportedText = TaskTextExporter.buildTaskList(this, tasks);
+            TextView preview = new TextView(this);
+            preview.setText(exportedText);
+            preview.setTextIsSelectable(true);
+            preview.setTextSize(14);
+            preview.setPadding(dp(20), dp(12), dp(20), dp(12));
+            preview.setMaxLines(24);
+
+            android.widget.ScrollView scrollView =
+                    new android.widget.ScrollView(this);
+            scrollView.setLayoutParams(new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    dp(360)
+            ));
+            scrollView.addView(preview);
+
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.export_preview_title)
+                    .setView(scrollView)
+                    .setNegativeButton(R.string.close, null)
+                    .setPositiveButton(
+                            R.string.share,
+                            (dialog, which) -> shareTaskText(exportedText)
+                    )
+                    .show();
+        });
+    }
+
+    private void shareTaskText(String exportedText) {
+        Intent shareIntent = new Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.export_subject))
+                .putExtra(Intent.EXTRA_TEXT, exportedText);
+        startActivity(Intent.createChooser(
+                shareIntent,
+                getString(R.string.export_chooser_title)
+        ));
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private void testBackgroundReminder() {
+        if (!canSendNotifications()) {
+            requestNotificationPermission();
+            return;
+        }
+        runWithTaskService(binder -> {
+            List<Task> tasks = binder.getAllTasks(
+                    SettingsRepository.SORT_DEADLINE
+            );
+            Task testTask = null;
+            for (Task task : tasks) {
+                if (!task.isCompleted()) {
+                    testTask = task;
+                    break;
+                }
+            }
+            if (testTask == null) {
+                Toast.makeText(
+                        this,
+                        R.string.test_reminder_no_task,
+                        Toast.LENGTH_SHORT
+                ).show();
+                return;
+            }
+            boolean scheduled = TaskReminderScheduler.scheduleTestReminder(
+                    this,
+                    testTask
+            );
+            Toast.makeText(
+                    this,
+                    scheduled
+                            ? R.string.test_reminder_scheduled
+                            : R.string.test_reminder_failed,
+                    Toast.LENGTH_SHORT
+            ).show();
+        });
     }
 
     @Override

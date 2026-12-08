@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980">
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6"
+            orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#315be7"/>
+    </marker>
+    <marker id="arrowMuted" markerWidth="12" markerHeight="12" refX="10" refY="6"
+            orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#667085"/>
+    </marker>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#16244a" flood-opacity=".10"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="980" fill="#f5f7fb"/>
+  <text x="70" y="72" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="42" font-weight="700" fill="#172033">WorkManager 任务提醒生命周期</text>
+  <text x="70" y="112" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="19" fill="#111827">提醒采用一次性唯一任务；任务变更时替换或取消，执行时重新读取数据库和全局设置。</text>
+
+  <rect x="60" y="170" width="330" height="190" rx="20" fill="#ffffff"
+        stroke="#dce3f0" filter="url(#shadow)"/>
+  <text x="90" y="210" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#2449ad">1. 任务写入</text>
+  <text x="90" y="245" font-family="Arial, sans-serif"
+        font-size="17" fill="#24314d">addTask / updateTask</text>
+  <text x="90" y="276" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#667085">TaskService 先完成 SQLite 写入</text>
+  <text x="90" y="304" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#667085">成功后进入提醒排程</text>
+  <text x="90" y="332" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#667085">并发送 TASK_DATA_CHANGED</text>
+
+  <rect x="435" y="170" width="330" height="190" rx="20" fill="#ffffff"
+        stroke="#dce3f0" filter="url(#shadow)"/>
+  <text x="465" y="210" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#13724a">2. 资格判断</text>
+  <text x="465" y="245" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#24314d">未完成 + 单任务提醒开启</text>
+  <text x="465" y="276" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#24314d">全局提醒开启 + 通知权限通过</text>
+  <text x="465" y="307" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#24314d">截止时间必须晚于当前时间</text>
+  <text x="465" y="339" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#667085">不满足则取消旧排程，不创建补发任务</text>
+
+  <rect x="810" y="170" width="340" height="190" rx="20" fill="#ffffff"
+        stroke="#dce3f0" filter="url(#shadow)"/>
+  <text x="840" y="210" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#9a5a10">3. 唯一 WorkRequest</text>
+  <text x="840" y="245" font-family="Arial, sans-serif"
+        font-size="16" fill="#24314d">task-reminder-{taskId}</text>
+  <text x="840" y="276" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#24314d">OneTimeWorkRequest</text>
+  <text x="840" y="307" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#24314d">setInitialDelay(deadline - now)</text>
+  <text x="840" y="339" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#667085">ExistingWorkPolicy.REPLACE</text>
+
+  <rect x="1195" y="170" width="345" height="190" rx="20" fill="#24314d"
+        filter="url(#shadow)"/>
+  <text x="1225" y="210" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#ffffff">4. WorkManager 持久化</text>
+  <text x="1225" y="245" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#e8edf7">系统管理任务时间与执行</text>
+  <text x="1225" y="276" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#e8edf7">不依赖 Activity / Service 存活</text>
+  <text x="1225" y="307" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#e8edf7">设备重启后仍可恢复排程</text>
+  <text x="1225" y="339" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#e8edf7">每日 PeriodicWork 重新同步</text>
+
+  <rect x="1195" y="470" width="345" height="220" rx="20" fill="#ffffff"
+        stroke="#dce3f0" filter="url(#shadow)"/>
+  <text x="1225" y="510" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#2449ad">5. Worker 执行</text>
+  <text x="1225" y="545" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#24314d">按 ID 重新查询最新 Task</text>
+  <text x="1225" y="576" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#24314d">再次检查完成状态、提醒开关</text>
+  <text x="1225" y="607" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#24314d">再次检查全局开关与通知权限</text>
+  <text x="1225" y="638" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#667085">避免调度后状态变化导致错误通知</text>
+  <text x="1225" y="669" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#667085">不满足条件直接 success</text>
+
+  <rect x="810" y="470" width="340" height="220" rx="20" fill="#ffffff"
+        stroke="#dce3f0" filter="url(#shadow)"/>
+  <text x="840" y="510" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#9a5a10">6. 截止窗口</text>
+  <text x="840" y="545" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#24314d">deadline ≤ now</text>
+  <text x="840" y="576" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#24314d">now ≤ deadline + 60 秒</text>
+  <text x="840" y="607" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#667085">仅容纳正常系统调度延迟</text>
+  <text x="840" y="638" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#667085">超出窗口不补发旧提醒</text>
+  <text x="840" y="669" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#667085">Worker 从不返回 RETRY</text>
+
+  <rect x="435" y="470" width="330" height="220" rx="20" fill="#edf8f2"
+        stroke="#b9e6ce"/>
+  <text x="465" y="510" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#13724a">7. 发送通知</text>
+  <text x="465" y="545" font-family="Arial, sans-serif"
+        font-size="17" fill="#24314d">TaskNotificationHelper</text>
+  <text x="465" y="576" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#4d6b5d">渠道：task_reminders</text>
+  <text x="465" y="607" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#4d6b5d">内容：任务标题 + 截止时间</text>
+  <text x="465" y="638" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#4d6b5d">任务 ID 映射唯一通知 ID</text>
+  <text x="465" y="669" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#4d6b5d">自动取消 + BigTextStyle</text>
+
+  <rect x="60" y="470" width="330" height="220" rx="20" fill="#ffffff"
+        stroke="#dce3f0" filter="url(#shadow)"/>
+  <text x="90" y="510" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#2449ad">8. 点击进入详情</text>
+  <text x="90" y="545" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#24314d">PendingIntent 打开 TaskDetailActivity</text>
+  <text x="90" y="576" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#24314d">携带 Worker 查询到的最新 Task</text>
+  <text x="90" y="607" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#24314d">详情页继续通过 Binder 修改或删除</text>
+  <text x="90" y="638" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#667085">通知不直接操作数据库</text>
+  <text x="90" y="669" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#667085">保持页面、Service 与数据层边界</text>
+
+  <line x1="390" y1="265" x2="435" y2="265" stroke="#315be7"
+        stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="765" y1="265" x2="810" y2="265" stroke="#315be7"
+        stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="1150" y1="265" x2="1195" y2="265" stroke="#315be7"
+        stroke-width="4" marker-end="url(#arrow)"/>
+  <path d="M1367 360 L1367 470" fill="none" stroke="#315be7"
+        stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="1195" y1="580" x2="1150" y2="580" stroke="#315be7"
+        stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="810" y1="580" x2="765" y2="580" stroke="#315be7"
+        stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="435" y1="580" x2="390" y2="580" stroke="#315be7"
+        stroke-width="4" marker-end="url(#arrow)"/>
+
+  <path d="M600 360 L600 420 L1380 420 L1380 360" fill="none"
+        stroke="#667085" stroke-width="3" stroke-dasharray="8 6"
+        marker-end="url(#arrowMuted)"/>
+  <rect x="570" y="740" width="940" height="150" rx="20" fill="#ffffff"
+        stroke="#dce3f0"/>
+  <text x="600" y="778" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="19" font-weight="700" fill="#111827">取消与重排规则</text>
+  <text x="600" y="811" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#111827">任务时间、内容、完成状态或单任务提醒变化：REPLACE 唯一工作。</text>
+  <text x="600" y="840" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#111827">任务删除或全局提醒关闭：取消对应工作，并同步清理已不存在任务的排程。</text>
+  <text x="600" y="869" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#111827">每日 PeriodicWork 按设置时间重新扫描任务，修复升级、清理或外部数据变化后的排程。</text>
+
+  <rect x="60" y="740" width="470" height="150" rx="20" fill="#e9efff"/>
+  <text x="90" y="778" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="19" font-weight="700" fill="#2449ad">设计取舍</text>
+  <text x="90" y="811" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#405684">WorkManager：可延期的任务到期提醒。</text>
+  <text x="90" y="841" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#405684">AlarmManager：需要精确到秒的闹钟。</text>
+  <text x="90" y="871" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#405684">Bound Service：页面存活期间的数据访问。</text>
+</svg>

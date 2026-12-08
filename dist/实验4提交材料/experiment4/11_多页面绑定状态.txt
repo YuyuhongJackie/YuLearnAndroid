@@ -1,0 +1,51 @@
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{86c8696 u0 com.yulearn.taskapp/.service.TaskService c:com.yulearn.taskapp}
+    intent={cmp=com.yulearn.taskapp/.service.TaskService}
+    packageName=com.yulearn.taskapp
+    processName=com.yulearn.taskapp
+    targetSdkVersion=34
+    baseDir=/data/app/~~kuRYQ8NGGcv-Cs-_yWPx9g==/com.yulearn.taskapp-i9aHRx1vIFsyRNnet10xJg==/base.apk
+    dataDir=/data/user/0/com.yulearn.taskapp
+    app=ProcessRecord{19d30c6 2977:com.yulearn.taskapp/u0a151}
+    useNewWiuLogic_forCapabilities()=false
+    useNewWiuLogic_forStart()=false
+    useNewBfslLogic()=false
+    mAllowWiu_noBinding=DENIED
+    mAllowWiu_inBindService=UID_VISIBLE
+    mAllowWiu_byBindings=DENIED
+    getFgsAllowWiu_legacy=UID_VISIBLE
+    getFgsAllowWiu_new=DENIED
+    getFgsAllowWiu_forStart=UID_VISIBLE
+    getFgsAllowWiu_forCapabilities=UID_VISIBLE
+    allowUiJobScheduling=false
+    recentCallingPackage=com.yulearn.taskapp
+    recentCallingUid=10151
+    mAllowStart_noBinding=DENIED
+    mAllowStart_inBindService=UID_VISIBLE
+    mAllowStart_byBindings=DENIED
+    getFgsAllowStart_legacy=UID_VISIBLE
+    getFgsAllowStart_new=DENIED
+    getFgsAllowStart=UID_VISIBLE
+    startForegroundCount=0
+    infoAllowStartForeground=[callingPackage: com.yulearn.taskapp; callingUid: 10151; uidState: LAST; uidBFSL: n/a; intent: Intent { cmp=com.yulearn.taskapp/.service.TaskService }; code:UID_VISIBLE; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null: isBindService:true]
+    createTime=-4s744ms startingBgTimeout=--
+    lastActivity=-1s247ms restartTime=-4s744ms createdFromFg=false
+    Bindings:
+    * IntentBindRecord{718d8fd CREATE}:
+      intent={cmp=com.yulearn.taskapp/.service.TaskService}
+      binder=android.os.BinderProxy@85fa9f2
+      requested=true received=true hasBound=true doRebind=false
+      * Client AppBindRecord{9af4843 ProcessRecord{19d30c6 2977:com.yulearn.taskapp/u0a151}}
+        Per-process Connections:
+          ConnectionRecord{d64a453 u0 CR com.yulearn.taskapp/.service.TaskService:@1ffac42 flags=0x1}
+    All Connections:
+      ConnectionRecord{d64a453 u0 CR com.yulearn.taskapp/.service.TaskService:@1ffac42 flags=0x1}
+
+  Connection bindings to services:
+  * ConnectionRecord{d64a453 u0 CR com.yulearn.taskapp/.service.TaskService:@1ffac42 flags=0x1}
+    binding=AppBindRecord{9af4843 com.yulearn.taskapp/.service.TaskService:com.yulearn.taskapp}
+    activity=ActivityRecord{634168f u0 com.yulearn.taskapp/.MainActivity t28}
+    conn=android.os.BinderProxy@1ffac42 flags=0x1
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  (nothing)

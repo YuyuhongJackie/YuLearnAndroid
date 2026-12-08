@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100">
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6"
+            orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#315be7"/>
+    </marker>
+    <marker id="arrowDark" markerWidth="12" markerHeight="12" refX="10" refY="6"
+            orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#667085"/>
+    </marker>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#16244a" flood-opacity=".10"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1100" fill="#f5f7fb"/>
+  <text x="70" y="72" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="42" font-weight="700" fill="#172033">最终 APP 整体架构</text>
+  <text x="70" y="112" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="19" fill="#111827">UI、SQLite、Binder 服务、自定义广播与 WorkManager 后台提醒组成一条完整任务链路。</text>
+
+  <rect x="70" y="165" width="760" height="185" rx="22" fill="#ffffff"
+        stroke="#dce3f0" filter="url(#shadow)"/>
+  <text x="100" y="202" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#2449ad">Activity 层</text>
+  <rect x="100" y="230" width="160" height="82" rx="14" fill="#eef3ff"/>
+  <text x="180" y="264" text-anchor="middle" font-family="Arial, sans-serif"
+        font-size="16" font-weight="700" fill="#2449ad">MainActivity</text>
+  <text x="180" y="289" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="14" fill="#596579">列表、筛选、广播刷新</text>
+  <rect x="280" y="230" width="160" height="82" rx="14" fill="#eef3ff"/>
+  <text x="360" y="264" text-anchor="middle" font-family="Arial, sans-serif"
+        font-size="16" font-weight="700" fill="#2449ad">AddTaskActivity</text>
+  <text x="360" y="289" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="14" fill="#596579">新增任务</text>
+  <rect x="460" y="230" width="160" height="82" rx="14" fill="#eef3ff"/>
+  <text x="540" y="264" text-anchor="middle" font-family="Arial, sans-serif"
+        font-size="16" font-weight="700" fill="#2449ad">TaskDetailActivity</text>
+  <text x="540" y="289" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="14" fill="#596579">编辑、完成、删除</text>
+  <rect x="640" y="230" width="160" height="82" rx="14" fill="#eef3ff"/>
+  <text x="720" y="264" text-anchor="middle" font-family="Arial, sans-serif"
+        font-size="16" font-weight="700" fill="#2449ad">SettingActivity</text>
+  <text x="720" y="289" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="14" fill="#596579">权限、排序、导出</text>
+
+  <rect x="70" y="410" width="760" height="120" rx="22" fill="#e9efff"
+        stroke="#cbd8ff"/>
+  <text x="100" y="452" font-family="Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#2449ad">BoundTaskActivity</text>
+  <text x="100" y="486" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#405684">onStart() 绑定 Service；ServiceConnection 获取 TaskBinder；onStop() 解绑，避免 Activity 泄漏。</text>
+
+  <rect x="70" y="590" width="760" height="145" rx="22" fill="#ffffff"
+        stroke="#dce3f0" filter="url(#shadow)"/>
+  <text x="100" y="632" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#13724a">TaskService / TaskBinder</text>
+  <text x="100" y="667" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#4d6b5d">任务列表、统计、新增、修改、删除和提醒排程统一通过 Binder 暴露。</text>
+  <text x="100" y="700" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#4d6b5d">每次写入成功后同步更新 WorkManager，并向首页发送数据变更广播。</text>
+
+  <rect x="70" y="795" width="760" height="180" rx="22" fill="#ffffff"
+        stroke="#dce3f0" filter="url(#shadow)"/>
+  <text x="100" y="837" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#9a5a10">数据层</text>
+  <rect x="100" y="865" width="200" height="78" rx="14" fill="#fffaf3" stroke="#f0d5af"/>
+  <text x="200" y="897" text-anchor="middle" font-family="Arial, sans-serif"
+        font-size="17" font-weight="700" fill="#9a5a10">TaskRepository</text>
+  <text x="200" y="922" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="14" fill="#80684a">统一数据入口</text>
+  <rect x="350" y="865" width="200" height="78" rx="14" fill="#fffaf3" stroke="#f0d5af"/>
+  <text x="450" y="897" text-anchor="middle" font-family="Arial, sans-serif"
+        font-size="17" font-weight="700" fill="#9a5a10">TaskDao</text>
+  <text x="450" y="922" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="14" fill="#80684a">CRUD、排序、统计</text>
+  <rect x="600" y="865" width="200" height="78" rx="14" fill="#fffaf3" stroke="#f0d5af"/>
+  <text x="700" y="897" text-anchor="middle" font-family="Arial, sans-serif"
+        font-size="17" font-weight="700" fill="#9a5a10">SQLite</text>
+  <text x="700" y="922" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="14" fill="#80684a">yulearn_tasks.db</text>
+
+  <rect x="900" y="165" width="630" height="170" rx="22" fill="#ffffff"
+        stroke="#dce3f0" filter="url(#shadow)"/>
+  <text x="930" y="205" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#24314d">SharedPreferences</text>
+  <text x="930" y="240" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#596579">全局提醒开关、每日检查时间、默认优先级、默认排序。</text>
+  <text x="930" y="270" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#596579">页面展示偏好与后台 Worker 均读取同一份配置。</text>
+  <text x="930" y="300" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#596579">设置保存后通过 TaskBinder 重新计算全部提醒排程。</text>
+
+  <rect x="900" y="410" width="630" height="120" rx="22" fill="#edf8f2"
+        stroke="#b9e6ce"/>
+  <text x="930" y="452" font-family="Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#13724a">TaskReminderScheduler</text>
+  <text x="930" y="486" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#4d6b5d">唯一任务名 task-reminder-ID；更新使用 REPLACE，删除或关闭提醒立即取消。</text>
+
+  <rect x="900" y="590" width="630" height="385" rx="22" fill="#ffffff"
+        stroke="#dce3f0" filter="url(#shadow)"/>
+  <text x="930" y="632" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="22" font-weight="700" fill="#13724a">WorkManager 后台链路</text>
+  <rect x="930" y="660" width="180" height="95" rx="15" fill="#f3fbf7" stroke="#b9e6ce"/>
+  <text x="1020" y="696" text-anchor="middle" font-family="Arial, sans-serif"
+        font-size="17" font-weight="700" fill="#13724a">OneTimeWork</text>
+  <text x="1020" y="723" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="14" fill="#4d6b5d">按截止时间延迟</text>
+  <rect x="1135" y="660" width="180" height="95" rx="15" fill="#f3fbf7" stroke="#b9e6ce"/>
+  <text x="1225" y="696" text-anchor="middle" font-family="Arial, sans-serif"
+        font-size="17" font-weight="700" fill="#13724a">ReminderWorker</text>
+  <text x="1225" y="723" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="14" fill="#4d6b5d">重新读取任务状态</text>
+  <rect x="1340" y="660" width="160" height="95" rx="15" fill="#f3fbf7" stroke="#b9e6ce"/>
+  <text x="1420" y="696" text-anchor="middle" font-family="Arial, sans-serif"
+        font-size="17" font-weight="700" fill="#13724a">Notification</text>
+  <text x="1420" y="723" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="14" fill="#4d6b5d">点击进入详情</text>
+  <line x1="1110" y1="707" x2="1135" y2="707" stroke="#315be7"
+        stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="1315" y1="707" x2="1340" y2="707" stroke="#315be7"
+        stroke-width="3" marker-end="url(#arrow)"/>
+  <rect x="930" y="800" width="570" height="135" rx="16" fill="#f7f9fd"
+        stroke="#dce3f0"/>
+  <text x="955" y="835" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="17" font-weight="700" fill="#111827">执行约束</text>
+  <text x="955" y="866" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#111827">仅在截止时间后 60 秒内发送；逾期过久、已完成、提醒关闭或无权限时不补发。</text>
+  <text x="955" y="895" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="15" fill="#111827">Worker 不返回 RETRY；每日 PeriodicWork 负责重新同步排程。</text>
+
+  <line x1="450" y1="350" x2="450" y2="410" stroke="#315be7"
+        stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="450" y1="530" x2="450" y2="590" stroke="#315be7"
+        stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="450" y1="735" x2="450" y2="795" stroke="#315be7"
+        stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="830" y1="662" x2="900" y2="470" stroke="#315be7"
+        stroke-width="4" marker-end="url(#arrow)"/>
+  <line x1="1215" y1="335" x2="1215" y2="410" stroke="#667085"
+        stroke-width="3" stroke-dasharray="8 6" marker-end="url(#arrowDark)"/>
+
+  <path d="M830 880 C870 880 870 355 830 355" fill="none"
+        stroke="#667085" stroke-width="3" stroke-dasharray="8 6"
+        marker-end="url(#arrowDark)"/>
+  <text x="842" y="626" transform="rotate(-90 842 626)"
+        font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="14" fill="#667085">数据变更广播返回首页</text>
+</svg>

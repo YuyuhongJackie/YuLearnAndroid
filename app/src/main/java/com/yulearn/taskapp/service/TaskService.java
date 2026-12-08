@@ -7,8 +7,10 @@ import android.os.IBinder;
 
 import androidx.annotation.Nullable;
 
+import com.yulearn.taskapp.data.SettingsRepository;
 import com.yulearn.taskapp.data.TaskRepository;
 import com.yulearn.taskapp.model.Task;
+import com.yulearn.taskapp.work.TaskReminderScheduler;
 
 import java.util.List;
 
@@ -20,6 +22,10 @@ public final class TaskService extends Service {
     public void onCreate() {
         super.onCreate();
         taskRepository = TaskRepository.getInstance(this);
+        TaskReminderScheduler.rescheduleAll(
+                this,
+                taskRepository.getAll(SettingsRepository.SORT_DEADLINE)
+        );
     }
 
     @Nullable
@@ -42,15 +48,37 @@ public final class TaskService extends Service {
         }
 
         public long addTask(Task task) {
-            return taskRepository.insert(task);
+            long taskId = taskRepository.insert(task);
+            if (taskId > 0L) {
+                TaskReminderScheduler.schedule(
+                        TaskService.this,
+                        taskRepository.findById(taskId)
+                );
+            }
+            return taskId;
         }
 
         public boolean updateTask(Task task) {
-            return taskRepository.update(task);
+            boolean updated = taskRepository.update(task);
+            if (updated) {
+                TaskReminderScheduler.schedule(TaskService.this, task);
+            }
+            return updated;
         }
 
         public boolean deleteTask(long taskId) {
-            return taskRepository.delete(taskId);
+            boolean deleted = taskRepository.delete(taskId);
+            if (deleted) {
+                TaskReminderScheduler.cancel(TaskService.this, taskId);
+            }
+            return deleted;
+        }
+
+        public void refreshReminderSchedules() {
+            TaskReminderScheduler.rescheduleAll(
+                    TaskService.this,
+                    taskRepository.getAll(SettingsRepository.SORT_DEADLINE)
+            );
         }
     }
 }

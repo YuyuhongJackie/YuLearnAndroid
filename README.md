@@ -1,6 +1,6 @@
 # YuLearnAndroid
 
-包含实验 1 UI 层、实验 2 SQLite 数据持久化和实验 3 BoundService/广播机制的可运行 Android 工程。
+包含实验 1 至实验 4 的可运行 Android 工程：UI、SQLite、BoundService、自定义广播和 WorkManager 后台提醒。
 
 ## 页面
 
@@ -34,7 +34,12 @@ MainActivity
 - ServiceConnection、IBinder 和绑定生命周期管理
 - 应用内自定义广播、动态 Receiver 和列表自动刷新
 - Android 13 POST_NOTIFICATIONS 动态权限
-- WorkManager 依赖
+- WorkManager OneTimeWorkRequest 后台到期提醒
+- PeriodicWorkRequest 每日提醒排程同步
+- 通知渠道、PendingIntent 和通知点击进入详情
+- 设置页 5 秒测试后台提醒，便于稳定录屏
+- 任务全部/待完成/已完成筛选
+- 任务文本导出和系统分享
 
 ## 打开和运行
 
@@ -63,7 +68,7 @@ MainActivity
 
 任务数据保存在 SQLite 数据库 `yulearn_tasks.db`，关闭并重新打开 APP 后仍然存在。Activity 只通过 TaskService 暴露的 TaskBinder 访问任务数据。任务变更后发送应用内显式广播，首页接收并自动刷新。提醒、默认优先级和默认排序通过 SharedPreferences 保存。
 
-当前 WorkManager 仅配置依赖，真实后台通知尚未实现。
+WorkManager 会在截止时间附近发送一次任务通知；超过 60 秒执行窗口、任务已完成、提醒关闭或没有通知权限时不补发。
 
 ## 提交材料
 
@@ -77,3 +82,8 @@ MainActivity
 - `docs/14_实验3_验收与提交说明.md`：实验 3 截图、解释文字和提交方式。
 - `docs/15_实验3_AI交互提示词.md`：实验 3 课前 AI 交互设计记录。
 - `docs/17_实验3_两个录屏演示提示.md`：Binder 和广播两段录屏的操作与讲解提示。
+- `docs/18_实验4_AI交互提示词.md`：实验 4 后台提醒设计过程。
+- `docs/19_APP使用说明.md`：最终 APP 操作说明。
+- `docs/20_实验4_后台任务与整体联调报告.md`：最终架构、WorkManager 和联调报告。
+- `docs/21_实验4_构建与验收记录.md`：构建、通知和边界测试记录。
+- `docs/22_实验4_录屏与提交说明.md`：实验 4 录屏和提交清单。
