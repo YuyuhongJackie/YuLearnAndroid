@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -134,21 +135,47 @@ public class SettingActivity extends BoundTaskActivity {
             List<Task> tasks = binder.getAllTasks(
                     SettingsRepository.getDefaultSort(this)
             );
-            Intent shareIntent = new Intent(Intent.ACTION_SEND)
-                    .setType("text/plain")
-                    .putExtra(
-                            Intent.EXTRA_SUBJECT,
-                            getString(R.string.export_subject)
-                    )
-                    .putExtra(
-                            Intent.EXTRA_TEXT,
-                            TaskTextExporter.buildTaskList(this, tasks)
-                    );
-            startActivity(Intent.createChooser(
-                    shareIntent,
-                    getString(R.string.export_chooser_title)
+            String exportedText = TaskTextExporter.buildTaskList(this, tasks);
+            TextView preview = new TextView(this);
+            preview.setText(exportedText);
+            preview.setTextIsSelectable(true);
+            preview.setTextSize(14);
+            preview.setPadding(dp(20), dp(12), dp(20), dp(12));
+            preview.setMaxLines(24);
+
+            android.widget.ScrollView scrollView =
+                    new android.widget.ScrollView(this);
+            scrollView.setLayoutParams(new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    dp(360)
             ));
+            scrollView.addView(preview);
+
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.export_preview_title)
+                    .setView(scrollView)
+                    .setNegativeButton(R.string.close, null)
+                    .setPositiveButton(
+                            R.string.share,
+                            (dialog, which) -> shareTaskText(exportedText)
+                    )
+                    .show();
         });
+    }
+
+    private void shareTaskText(String exportedText) {
+        Intent shareIntent = new Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.export_subject))
+                .putExtra(Intent.EXTRA_TEXT, exportedText);
+        startActivity(Intent.createChooser(
+                shareIntent,
+                getString(R.string.export_chooser_title)
+        ));
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
     private void testBackgroundReminder() {

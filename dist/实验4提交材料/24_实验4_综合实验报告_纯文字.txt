@@ -24,7 +24,7 @@ APP的界面层由MainActivity、AddTaskActivity、TaskDetailActivity和SettingA
 
 自定义广播使用应用包名进行限制，Receiver使用RECEIVER_NOT_EXPORTED注册。广播只携带操作类型和任务ID，不携带完整任务对象。首页收到广播后再次通过Binder查询数据库，保证显示的是SQLite中的最新状态。
 
-设置页负责通知权限、全局提醒、默认优先级、默认排序和文本导出。Android 13及以上首次开启全局提醒时会动态申请POST_NOTIFICATIONS权限。用户拒绝权限时，提醒开关恢复关闭，不会显示为已经启用。文本导出会生成包含完成状态、标题、优先级、截止时间和描述的纯文本，并通过Android系统分享面板导出。
+设置页负责通知权限、全局提醒、默认优先级、默认排序和文本导出。Android 13及以上首次开启全局提醒时会动态申请POST_NOTIFICATIONS权限。用户拒绝权限时，提醒开关恢复关闭，不会显示为已经启用。文本导出会先生成包含完成状态、标题、优先级、截止时间和描述的完整预览，用户确认后再通过Android系统分享面板导出。
 
 四、WorkManager后台提醒设计
 
