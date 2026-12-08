@@ -370,3 +370,46 @@ gradlew.bat clean assembleDebug lintDebug
 3e68f6a chore: archive experiment 1 project and documentation
 78c730f docs: record Chrome and local archive setup
 ```
+
+## 2026-12-08 实验 3 备份
+
+开发前备份：
+
+- Git 标签：`experiment2-before-experiment3`
+- 完整历史：`dist/YuLearnTaskApp-before-experiment3.bundle`
+- 源码快照：`dist/YuLearnAndroid-实验2-实验3前备份.zip`
+- 实验 3 分支：`experiment3-service-broadcast`
+- 回退基线：`0317bd9`（`experiment2-final`）
+
+## 2026-12-08 实验 3 实现记录
+
+新增或改造：
+
+- `TaskService`：自定义 BoundService，内部持有 TaskRepository。
+- `TaskService.TaskBinder`：向 Activity 暴露任务 CRUD 和统计方法。
+- `BoundTaskActivity`：统一实现 ServiceConnection、绑定、解绑和待执行操作。
+- `TaskBroadcastContract`：定义 TASK_DATA_CHANGED action、操作类型和显式广播发送方法。
+- `MainActivity`：通过 Binder 渲染列表，注册非导出动态 Receiver 并处理自动刷新。
+- `AddTaskActivity`：通过 Binder 新增任务，成功后发送 added 广播。
+- `TaskDetailActivity`：通过 Binder 修改和删除任务，发送 completed、updated 或 deleted 广播。
+- `SettingActivity`：Android 13 及以上动态申请 POST_NOTIFICATIONS。
+- `AndroidManifest.xml`：声明 TaskService 和通知权限。
+- 版本升级：3.0（versionCode 3）。
+
+运行验证：
+
+- API 35 模拟器首页显示“Binder 服务已连接”。
+- 新增 BinderTask 后首页收到广播，待完成数量从 3 变为 4。
+- 标记完成后待完成数量从 4 变为 3。
+- 删除后数据库恢复为三条示例任务。
+- APP 进入后台后 `dumpsys activity services` 不再存在 TaskService 绑定。
+- Android 13 POST_NOTIFICATIONS 系统权限弹窗正常出现并可授权。
+- `assembleDebug` 和 `lintDebug` 成功，Lint 为 0 errors。
+
+实验材料：
+
+- `docs/13_实验3_Service与广播报告.md`
+- `docs/14_实验3_验收与提交说明.md`
+- `docs/15_实验3_AI交互提示词.md`
+- `docs/experiment3/binder-communication.png`
+- `docs/experiment3/broadcast-refresh-flow.png`

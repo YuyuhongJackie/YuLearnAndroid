@@ -1,12 +1,18 @@
 package com.yulearn.taskapp;
 
+import android.Manifest;
 import android.app.TimePickerDialog;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.yulearn.taskapp.data.SettingsRepository;
@@ -15,6 +21,8 @@ import com.yulearn.taskapp.model.Task;
 import java.util.Locale;
 
 public class SettingActivity extends AppCompatActivity {
+    private static final int REQUEST_NOTIFICATION_PERMISSION = 1001;
+
     private SwitchCompat reminderSwitch;
     private TextView reminderTimeValue;
     private android.widget.RadioGroup defaultPriorityGroup;
@@ -31,7 +39,15 @@ public class SettingActivity extends AppCompatActivity {
         defaultPriorityGroup = findViewById(R.id.defaultPriorityGroup);
         defaultSortGroup = findViewById(R.id.defaultSortGroup);
 
-        reminderSwitch.setChecked(SettingsRepository.isReminderEnabled(this));
+        reminderSwitch.setChecked(
+                SettingsRepository.isReminderEnabled(this)
+                        && canSendNotifications()
+        );
+        reminderSwitch.setOnCheckedChangeListener((button, checked) -> {
+            if (checked && !canSendNotifications()) {
+                requestNotificationPermission();
+            }
+        });
         reminderMinute = SettingsRepository.getReminderMinute(this);
         defaultPriorityGroup.check(priorityId(
                 SettingsRepository.getDefaultPriority(this)
@@ -75,6 +91,10 @@ public class SettingActivity extends AppCompatActivity {
     }
 
     private void saveSettings() {
+        if (reminderSwitch.isChecked() && !canSendNotifications()) {
+            requestNotificationPermission();
+            return;
+        }
         SettingsRepository.save(
                 this,
                 reminderSwitch.isChecked(),
@@ -84,6 +104,46 @@ public class SettingActivity extends AppCompatActivity {
         );
         Toast.makeText(this, R.string.settings_saved, Toast.LENGTH_SHORT).show();
         finish();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(
+            int requestCode,
+            @NonNull String[] permissions,
+            @NonNull int[] grantResults
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQUEST_NOTIFICATION_PERMISSION) {
+            return;
+        }
+        boolean granted = grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        reminderSwitch.setChecked(granted);
+        Toast.makeText(
+                this,
+                granted
+                        ? R.string.notification_permission_granted
+                        : R.string.notification_permission_denied,
+                Toast.LENGTH_SHORT
+        ).show();
+    }
+
+    private boolean canSendNotifications() {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                || ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ActivityCompat.requestPermissions(
+                    this,
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    REQUEST_NOTIFICATION_PERMISSION
+            );
+        }
     }
 
     private int selectedPriority() {

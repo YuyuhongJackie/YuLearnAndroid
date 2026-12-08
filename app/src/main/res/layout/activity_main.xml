@@ -91,10 +91,11 @@
                 tools:text="3 个待完成任务" />
 
             <TextView
+                android:id="@+id/syncStatus"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:text="@string/focus_tagline"
+                android:text="@string/binder_service_connecting"
                 android:textColor="@color/brand_primary"
                 android:textSize="13sp"
                 android:textStyle="bold"

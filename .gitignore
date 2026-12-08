@@ -13,6 +13,7 @@ tmp/
 *.mp4
 dist/实验1提交包/演示视频.mp4
 *.bundle
+dist/YuLearnAndroid-实验2-实验3前备份.zip
 
 # OS-generated files
 Thumbs.db

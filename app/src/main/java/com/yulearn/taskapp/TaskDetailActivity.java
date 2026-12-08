@@ -10,20 +10,19 @@ import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
-import com.yulearn.taskapp.data.TaskRepository;
 import com.yulearn.taskapp.model.Task;
+import com.yulearn.taskapp.service.TaskService;
 import com.yulearn.taskapp.util.TaskDateUtils;
 
 import java.util.Calendar;
 
-public class TaskDetailActivity extends AppCompatActivity {
+public class TaskDetailActivity extends BoundTaskActivity {
     private static final String EXTRA_TASK = "extra_task";
 
     private final Calendar selectedDue = Calendar.getInstance();
@@ -64,6 +63,11 @@ public class TaskDetailActivity extends AppCompatActivity {
 
         loadTaskValues();
         bindActions();
+    }
+
+    @Override
+    protected void onTaskServiceConnected(TaskService.TaskBinder binder) {
+        // The service stays ready for update and delete actions.
     }
 
     @SuppressWarnings("deprecation")
@@ -157,14 +161,29 @@ public class TaskDetailActivity extends AppCompatActivity {
                 loadedTask.getCreatedAt(),
                 loadedTask.getUpdatedAt()
         );
-        boolean updated = TaskRepository.getInstance(this).update(task);
-        if (!updated) {
-            Toast.makeText(this, R.string.task_update_failed, Toast.LENGTH_SHORT).show();
-            return;
-        }
+        runWithTaskService(binder -> {
+            boolean updated = binder.updateTask(task);
+            if (!updated) {
+                Toast.makeText(
+                        this,
+                        R.string.task_update_failed,
+                        Toast.LENGTH_SHORT
+                ).show();
+                return;
+            }
 
-        Toast.makeText(this, R.string.task_updated, Toast.LENGTH_SHORT).show();
-        finish();
+            String operation = !loadedTask.isCompleted()
+                    && task.isCompleted()
+                    ? TaskBroadcastContract.OPERATION_COMPLETED
+                    : TaskBroadcastContract.OPERATION_UPDATED;
+            TaskBroadcastContract.sendTaskChanged(
+                    this,
+                    operation,
+                    task.getId()
+            );
+            Toast.makeText(this, R.string.task_updated, Toast.LENGTH_SHORT).show();
+            finish();
+        });
     }
 
     private void confirmDelete() {
@@ -173,16 +192,25 @@ public class TaskDetailActivity extends AppCompatActivity {
                 .setMessage(R.string.delete_confirm_message)
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.delete, (dialog, which) -> {
-                    boolean deleted = TaskRepository.getInstance(this)
-                            .delete(loadedTask.getId());
-                    Toast.makeText(
-                            this,
-                            deleted ? R.string.task_deleted : R.string.task_delete_failed,
-                            Toast.LENGTH_SHORT
-                    ).show();
-                    if (deleted) {
+                    runWithTaskService(binder -> {
+                        boolean deleted = binder.deleteTask(loadedTask.getId());
+                        Toast.makeText(
+                                this,
+                                deleted
+                                        ? R.string.task_deleted
+                                        : R.string.task_delete_failed,
+                                Toast.LENGTH_SHORT
+                        ).show();
+                        if (!deleted) {
+                            return;
+                        }
+                        TaskBroadcastContract.sendTaskChanged(
+                                this,
+                                TaskBroadcastContract.OPERATION_DELETED,
+                                loadedTask.getId()
+                        );
                         finish();
-                    }
+                    });
                 })
                 .show();
     }

@@ -3,7 +3,6 @@
     <string name="app_name">YuLearn 任务簿</string>
     <string name="app_subtitle">把课程目标拆成今天能完成的小任务</string>
     <string name="overview_label">学习进度</string>
-    <string name="focus_tagline">一次只专注一件事</string>
     <string name="task_section_title">任务清单</string>
     <string name="empty_checkmark">✓</string>
     <string name="view_and_edit">查看与编辑  →</string>
@@ -61,4 +60,11 @@
     <string name="task_reminder_suffix">%1$s · 提醒</string>
     <string name="priority_label">%1$s优先级</string>
     <string name="task_count">%1$d 个待完成任务</string>
+    <string name="binder_service_connecting">Binder 连接中</string>
+    <string name="binder_service_connected">Binder 服务已连接</string>
+    <string name="broadcast_refresh_received">广播已接收 · 列表已刷新</string>
+    <string name="task_service_connecting">正在连接任务服务，请稍候</string>
+    <string name="task_service_unavailable">无法连接任务服务</string>
+    <string name="notification_permission_granted">通知权限已开启</string>
+    <string name="notification_permission_denied">未授予通知权限，提醒保持关闭</string>
 </resources>
