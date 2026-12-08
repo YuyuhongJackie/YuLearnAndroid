@@ -2,6 +2,7 @@ package com.yulearn.taskapp;
 
 import android.Manifest;
 import android.app.TimePickerDialog;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -9,7 +10,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -17,10 +17,13 @@ import androidx.core.content.ContextCompat;
 import com.google.android.material.button.MaterialButton;
 import com.yulearn.taskapp.data.SettingsRepository;
 import com.yulearn.taskapp.model.Task;
+import com.yulearn.taskapp.service.TaskService;
+import com.yulearn.taskapp.util.TaskTextExporter;
 
+import java.util.List;
 import java.util.Locale;
 
-public class SettingActivity extends AppCompatActivity {
+public class SettingActivity extends BoundTaskActivity {
     private static final int REQUEST_NOTIFICATION_PERMISSION = 1001;
 
     private SwitchCompat reminderSwitch;
@@ -63,6 +66,14 @@ public class SettingActivity extends AppCompatActivity {
 
         MaterialButton saveButton = findViewById(R.id.saveButton);
         saveButton.setOnClickListener(view -> saveSettings());
+
+        MaterialButton exportTasksButton = findViewById(R.id.exportTasksButton);
+        exportTasksButton.setOnClickListener(view -> exportTasks());
+    }
+
+    @Override
+    protected void onTaskServiceConnected(TaskService.TaskBinder binder) {
+        // The service is used for schedule refresh and text export.
     }
 
     private void showTimePicker() {
@@ -95,15 +106,45 @@ public class SettingActivity extends AppCompatActivity {
             requestNotificationPermission();
             return;
         }
+        boolean reminderEnabled = reminderSwitch.isChecked();
         SettingsRepository.save(
                 this,
-                reminderSwitch.isChecked(),
+                reminderEnabled,
                 reminderMinute,
                 selectedPriority(),
                 selectedSort()
         );
-        Toast.makeText(this, R.string.settings_saved, Toast.LENGTH_SHORT).show();
-        finish();
+        runWithTaskService(binder -> {
+            binder.refreshReminderSchedules();
+            Toast.makeText(
+                    this,
+                    R.string.settings_saved,
+                    Toast.LENGTH_SHORT
+            ).show();
+            finish();
+        });
+    }
+
+    private void exportTasks() {
+        runWithTaskService(binder -> {
+            List<Task> tasks = binder.getAllTasks(
+                    SettingsRepository.getDefaultSort(this)
+            );
+            Intent shareIntent = new Intent(Intent.ACTION_SEND)
+                    .setType("text/plain")
+                    .putExtra(
+                            Intent.EXTRA_SUBJECT,
+                            getString(R.string.export_subject)
+                    )
+                    .putExtra(
+                            Intent.EXTRA_TEXT,
+                            TaskTextExporter.buildTaskList(this, tasks)
+                    );
+            startActivity(Intent.createChooser(
+                    shareIntent,
+                    getString(R.string.export_chooser_title)
+            ));
+        });
     }
 
     @Override

@@ -413,3 +413,40 @@ gradlew.bat clean assembleDebug lintDebug
 - `docs/15_实验3_AI交互提示词.md`
 - `docs/experiment3/binder-communication.png`
 - `docs/experiment3/broadcast-refresh-flow.png`
+
+## 2026-12-08 实验 4 备份
+
+- Git 标签：`experiment3-before-experiment4`
+- 完整历史：`dist/YuLearnTaskApp-before-experiment4.bundle`
+- 精简源码快照：`dist/YuLearnAndroid-实验3-实验4前备份-精简.zip`
+- 实验 4 分支：`experiment4-workmanager-integration`
+- Git 基线：`80626bc`
+
+## 2026-12-08 实验 4 实现记录
+
+新增：
+
+- `YuLearnApplication`：创建任务提醒通知渠道。
+- `TaskReminderScheduler`：唯一 OneTimeWorkRequest、取消和每日同步。
+- `TaskReminderWorker`：重新读取任务、设置和权限，在截止时间后 60 秒窗口内发送通知。
+- `ReminderSyncWorker`：每日重新同步任务排程。
+- `TaskNotificationHelper`：通知内容、通知 ID 和详情页 PendingIntent。
+- MainActivity 任务筛选：全部、待完成、已完成。
+- SettingActivity 任务文本导出。
+- 单任务提醒默认开启，全局提醒默认关闭。
+
+集成：
+
+- TaskBinder 新增、修改、删除成功后同步 WorkManager。
+- 全局提醒和每日检查时间保存后刷新全部排程。
+- 旧任务 ID 同步记录用于取消数据库里已不存在任务的旧排程。
+- 版本升级为 4.0（versionCode 4）。
+
+验证：
+
+- API 35 后台通知真实发出，通知点击进入 TaskDetailActivity。
+- 三条示例任务生成 3 个 ReminderWorker 和 1 个 ReminderSyncWorker。
+- 删除全部任务后 ReminderWorker 数量为 0。
+- 逾期任务不创建提醒，也不补发通知。
+- 空任务、多页面绑定、通知权限、筛选和文本导出均通过。
+- `assembleDebug`、`lintDebug` 成功，Lint 为 0 errors。

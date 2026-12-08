@@ -64,7 +64,7 @@ public class AddTaskActivity extends BoundTaskActivity {
 
         int defaultPriority = SettingsRepository.getDefaultPriority(this);
         priorityGroup.check(priorityId(defaultPriority));
-        taskReminderSwitch.setChecked(SettingsRepository.isReminderEnabled(this));
+        taskReminderSwitch.setChecked(true);
         dueAtValue.setText(formatter.format(selectedDue.getTime()));
     }
 

@@ -1,0 +1,12 @@
+实验 4 逾期任务边界验证
+
+验证方式：
+1. 插入一条截止时间早于当前时间 10 分钟的任务。
+2. reminder_enabled 设为 1，completed 设为 0。
+3. 重启 APP，使 TaskService 重新同步提醒。
+
+验证结果：
+- 任务可以在首页显示和编辑。
+- 不会创建新的 ReminderWorker。
+- 不会补发历史通知。
+- Worker 只接受 deadline_at 到 deadline_at + 60 秒的执行窗口。
