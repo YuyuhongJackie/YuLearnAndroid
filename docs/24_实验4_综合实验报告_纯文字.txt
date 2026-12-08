@@ -50,7 +50,7 @@ BoundService适合页面存活期间同步调用业务方法。本实验使用Ta
 
 构建测试执行clean、assembleDebug和lintDebug，结果为BUILD SUCCESSFUL，Lint为0 errors，仅有targetSdk 34不是最新版本的提示。
 
-正常任务测试中，三条示例任务生成三个ReminderWorker和一个每日ReminderSyncWorker。把一条任务截止时间设置到约20秒后并切换到桌面，WorkManager成功在截止时间附近发出通知，通知内容显示任务标题和截止时间，点击通知能够进入对应任务详情。
+正常任务测试中，三条示例任务生成三个ReminderWorker和一个每日ReminderSyncWorker。把一条任务截止时间设置到约20秒后并切换到桌面，WorkManager成功在截止时间附近发出通知，通知内容显示任务标题和截止时间，点击通知能够进入对应任务详情。为了便于录屏和稳定复现，设置页还提供“测试后台提醒（5秒）”按钮；该按钮使用同一条WorkManager和通知链路，只跳过截止时间窗口，不会修改任务数据。
 
 空任务测试中，删除SQLite中的全部任务后重新启动APP，首页显示0个待完成任务和空列表状态。数据库已不存在任务的旧WorkManager排程会被取消，修复后ReminderWorker数量为0。
 

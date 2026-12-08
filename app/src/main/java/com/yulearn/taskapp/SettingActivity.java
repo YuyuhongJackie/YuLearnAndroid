@@ -19,6 +19,7 @@ import com.yulearn.taskapp.data.SettingsRepository;
 import com.yulearn.taskapp.model.Task;
 import com.yulearn.taskapp.service.TaskService;
 import com.yulearn.taskapp.util.TaskTextExporter;
+import com.yulearn.taskapp.work.TaskReminderScheduler;
 
 import java.util.List;
 import java.util.Locale;
@@ -69,6 +70,9 @@ public class SettingActivity extends BoundTaskActivity {
 
         MaterialButton exportTasksButton = findViewById(R.id.exportTasksButton);
         exportTasksButton.setOnClickListener(view -> exportTasks());
+
+        MaterialButton testReminderButton = findViewById(R.id.testReminderButton);
+        testReminderButton.setOnClickListener(view -> testBackgroundReminder());
     }
 
     @Override
@@ -144,6 +148,44 @@ public class SettingActivity extends BoundTaskActivity {
                     shareIntent,
                     getString(R.string.export_chooser_title)
             ));
+        });
+    }
+
+    private void testBackgroundReminder() {
+        if (!canSendNotifications()) {
+            requestNotificationPermission();
+            return;
+        }
+        runWithTaskService(binder -> {
+            List<Task> tasks = binder.getAllTasks(
+                    SettingsRepository.SORT_DEADLINE
+            );
+            Task testTask = null;
+            for (Task task : tasks) {
+                if (!task.isCompleted()) {
+                    testTask = task;
+                    break;
+                }
+            }
+            if (testTask == null) {
+                Toast.makeText(
+                        this,
+                        R.string.test_reminder_no_task,
+                        Toast.LENGTH_SHORT
+                ).show();
+                return;
+            }
+            boolean scheduled = TaskReminderScheduler.scheduleTestReminder(
+                    this,
+                    testTask
+            );
+            Toast.makeText(
+                    this,
+                    scheduled
+                            ? R.string.test_reminder_scheduled
+                            : R.string.test_reminder_failed,
+                    Toast.LENGTH_SHORT
+            ).show();
         });
     }
 

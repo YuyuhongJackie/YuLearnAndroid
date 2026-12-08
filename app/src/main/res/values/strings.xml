@@ -88,4 +88,8 @@
     <string name="export_priority">优先级：%1$s</string>
     <string name="export_deadline">截止时间：%1$s</string>
     <string name="export_description">内容：%1$s</string>
+    <string name="test_background_reminder">测试后台提醒（5 秒）</string>
+    <string name="test_reminder_scheduled">测试提醒已排程，请立即按 Home 键</string>
+    <string name="test_reminder_failed">测试提醒排程失败</string>
+    <string name="test_reminder_no_task">至少需要一条未完成任务</string>
 </resources>

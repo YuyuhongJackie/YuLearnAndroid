@@ -13,6 +13,7 @@ import com.yulearn.taskapp.notification.TaskNotificationHelper;
 
 public final class TaskReminderWorker extends Worker {
     public static final String INPUT_TASK_ID = "input_task_id";
+    public static final String INPUT_TEST_MODE = "input_test_mode";
     private static final long DEADLINE_WINDOW_MS = 60_000L;
 
     public TaskReminderWorker(
@@ -31,13 +32,18 @@ public final class TaskReminderWorker extends Worker {
         }
         Context context = getApplicationContext();
         Task task = TaskRepository.getInstance(context).findById(taskId);
-        if (!shouldNotify(context, task)) {
+        boolean testMode = getInputData().getBoolean(INPUT_TEST_MODE, false);
+        if (task == null
+                || !TaskNotificationHelper.canPostNotifications(context)
+                || (!testMode && !shouldNotify(context, task))) {
             return Result.success();
         }
-        long now = System.currentTimeMillis();
-        if (now < task.getDeadlineAt()
-                || now > task.getDeadlineAt() + DEADLINE_WINDOW_MS) {
-            return Result.success();
+        if (!testMode) {
+            long now = System.currentTimeMillis();
+            if (now < task.getDeadlineAt()
+                    || now > task.getDeadlineAt() + DEADLINE_WINDOW_MS) {
+                return Result.success();
+            }
         }
         TaskNotificationHelper.showTaskReminder(context, task);
         return Result.success();

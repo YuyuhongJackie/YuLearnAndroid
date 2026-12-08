@@ -434,13 +434,14 @@ gradlew.bat clean assembleDebug lintDebug
 - MainActivity 任务筛选：全部、待完成、已完成。
 - SettingActivity 任务文本导出。
 - 单任务提醒默认开启，全局提醒默认关闭。
+- 设置页增加“测试后台提醒（5 秒）”，使用真实 WorkManager 和通知链路稳定复现后台通知。
 
 集成：
 
 - TaskBinder 新增、修改、删除成功后同步 WorkManager。
 - 全局提醒和每日检查时间保存后刷新全部排程。
 - 旧任务 ID 同步记录用于取消数据库里已不存在任务的旧排程。
-- 版本升级为 4.0（versionCode 4）。
+- 版本升级为 4.1（versionCode 5）。
 
 验证：
 

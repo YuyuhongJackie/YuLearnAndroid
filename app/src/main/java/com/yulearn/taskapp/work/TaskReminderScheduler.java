@@ -22,6 +22,7 @@ import java.util.concurrent.TimeUnit;
 public final class TaskReminderScheduler {
     private static final String WORK_NAME_PREFIX = "task-reminder-";
     private static final String DAILY_SYNC_WORK_NAME = "daily-reminder-sync";
+    private static final String TEST_REMINDER_WORK_NAME = "test-task-reminder";
     private static final String PREFS_NAME = "reminder_scheduler";
     private static final String KEY_SYNCED_TASK_IDS = "synced_task_ids";
     public static final String REMINDER_WORK_TAG = "task-reminder";
@@ -57,6 +58,28 @@ public final class TaskReminderScheduler {
 
     public static void cancel(Context context, long taskId) {
         WorkManager.getInstance(context).cancelUniqueWork(workName(taskId));
+    }
+
+    public static boolean scheduleTestReminder(Context context, Task task) {
+        if (task == null || !TaskNotificationHelper.canPostNotifications(context)) {
+            return false;
+        }
+        Data input = new Data.Builder()
+                .putLong(TaskReminderWorker.INPUT_TASK_ID, task.getId())
+                .putBoolean(TaskReminderWorker.INPUT_TEST_MODE, true)
+                .build();
+        OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(
+                TaskReminderWorker.class
+        )
+                .setInputData(input)
+                .setInitialDelay(5, TimeUnit.SECONDS)
+                .build();
+        WorkManager.getInstance(context).enqueueUniqueWork(
+                TEST_REMINDER_WORK_NAME,
+                ExistingWorkPolicy.REPLACE,
+                request
+        );
+        return true;
     }
 
     public static void rescheduleAll(Context context, List<Task> tasks) {

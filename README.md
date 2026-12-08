@@ -37,6 +37,7 @@ MainActivity
 - WorkManager OneTimeWorkRequest 后台到期提醒
 - PeriodicWorkRequest 每日提醒排程同步
 - 通知渠道、PendingIntent 和通知点击进入详情
+- 设置页 5 秒测试后台提醒，便于稳定录屏
 - 任务全部/待完成/已完成筛选
 - 任务文本导出和系统分享
 
