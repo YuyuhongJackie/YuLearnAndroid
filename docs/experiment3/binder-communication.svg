@@ -163,4 +163,15 @@
   <circle cx="1165" cy="440" r="15" fill="#ffffff" stroke="#9a5a10" stroke-width="2"/>
   <text x="1165" y="445" text-anchor="middle" font-family="Arial, sans-serif"
         font-size="14" font-weight="700" fill="#9a5a10">4</text>
+
+  <rect x="70" y="755" width="1460" height="115" rx="18" fill="#ffffff"
+        stroke="#dce3f0"/>
+  <text x="100" y="784" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="18" font-weight="700" fill="#111827">流程说明</text>
+  <text x="100" y="813" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#111827">绑定与调用：onStart() 调用 bindService()；系统回调 onServiceConnected(IBinder)，Activity 取得 TaskBinder 后调用任务方法。</text>
+  <text x="100" y="839" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#111827">数据路径：TaskBinder → TaskService → TaskRepository → TaskDao → SQLite；Activity 不直接访问 DAO。</text>
+  <text x="100" y="865" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#111827">生命周期：onStop() 调用 unbindService()，释放 ServiceConnection，避免 Activity 泄漏。</text>
 </svg>

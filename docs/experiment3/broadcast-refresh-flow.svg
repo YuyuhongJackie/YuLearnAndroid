@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="800" viewBox="0 0 1600 800">
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
   <defs>
     <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6"
             orient="auto" markerUnits="strokeWidth">
@@ -9,7 +9,7 @@
     </filter>
   </defs>
 
-  <rect width="1600" height="800" fill="#f5f7fb"/>
+  <rect width="1600" height="900" fill="#f5f7fb"/>
   <text x="80" y="72" font-family="Microsoft YaHei, Arial, sans-serif"
         font-size="42" font-weight="700" fill="#172033">自定义广播刷新流程</text>
   <text x="80" y="112" font-family="Microsoft YaHei, Arial, sans-serif"
@@ -117,5 +117,16 @@
         font-size="17" fill="#24314d">MainActivity.onDestroy 注销</text>
   <text x="92" y="651" font-family="Microsoft YaHei, Arial, sans-serif"
         font-size="16" fill="#667085">Activity 离开页面期间也能收到变更，返回时数据已刷新</text>
+
+  <rect x="60" y="725" width="1480" height="130" rx="18" fill="#ffffff"
+        stroke="#dce3f0"/>
+  <text x="90" y="755" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="18" font-weight="700" fill="#111827">流程说明</text>
+  <text x="90" y="785" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#111827">写入：AddTaskActivity / TaskDetailActivity 调用 TaskBinder，只有 SQLite 操作成功后发送 TASK_DATA_CHANGED。</text>
+  <text x="90" y="812" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#111827">刷新：广播通过 setPackage() 限定在本应用；MainActivity 收到后通过 Binder 重新查询，避免在广播中传递完整列表。</text>
+  <text x="90" y="839" font-family="Microsoft YaHei, Arial, sans-serif"
+        font-size="16" fill="#111827">生命周期：Receiver 在 onCreate 注册、onDestroy 注销，RECEIVER_NOT_EXPORTED 阻止其他应用发送同名广播。</text>
 
 </svg>
